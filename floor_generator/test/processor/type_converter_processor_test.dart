@@ -8,7 +8,8 @@ void main() {
   group('TypeConverterProcessor', () {
     test('Creates type converter with given scope', () async {
       const typeConverterScope = TypeConverterScope.dao;
-      final classElement = await '''
+      final classElement =
+          await '''
       class DateTimeConverter extends TypeConverter<DateTime, int> {
         @override
         int encode(DateTime value) {
@@ -21,7 +22,7 @@ void main() {
         }
       }
     '''
-          .asClassElement();
+              .asClassElement();
 
       final actual = TypeConverterProcessor(
         classElement,
@@ -37,9 +38,11 @@ void main() {
       expect(actual, equals(expected));
     });
 
-    test("throws error when converter's database type is not supported",
-        () async {
-      final classElement = await '''
+    test(
+      "throws error when converter's database type is not supported",
+      () async {
+        final classElement =
+            await '''
       class DateTimeConverter extends TypeConverter<DateTime, DateTime> {
         @override
         DateTime encode(DateTime value) {
@@ -52,14 +55,15 @@ void main() {
         }
       }
     '''
-          .asClassElement();
+                .asClassElement();
 
-      final actual = () => TypeConverterProcessor(
-            classElement,
-            TypeConverterScope.dao,
-          ).process();
+        final actual = () => TypeConverterProcessor(
+          classElement,
+          TypeConverterScope.dao,
+        ).process();
 
-      expect(actual, throwsProcessorError());
-    });
+        expect(actual, throwsProcessorError());
+      },
+    );
   });
 }

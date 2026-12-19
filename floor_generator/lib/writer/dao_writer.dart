@@ -31,16 +31,21 @@ class DaoWriter extends Writer {
     final classBuilder = ClassBuilder()
       ..name = '_\$$daoName'
       ..extend = refer(daoName)
-      ..fields
-          .addAll(_createFields(databaseFieldName, changeListenerFieldName));
+      ..fields.addAll(
+        _createFields(databaseFieldName, changeListenerFieldName),
+      );
 
-    final databaseParameter = Parameter((builder) => builder
-      ..name = databaseFieldName
-      ..toThis = true);
+    final databaseParameter = Parameter(
+      (builder) => builder
+        ..name = databaseFieldName
+        ..toThis = true,
+    );
 
-    final changeListenerParameter = Parameter((builder) => builder
-      ..name = changeListenerFieldName
-      ..toThis = true);
+    final changeListenerParameter = Parameter(
+      (builder) => builder
+        ..name = changeListenerFieldName
+        ..toThis = true,
+    );
 
     final constructorBuilder = ConstructorBuilder()
       ..requiredParameters.addAll([databaseParameter, changeListenerParameter]);
@@ -48,17 +53,24 @@ class DaoWriter extends Writer {
     final queryMethods = dao.queryMethods;
     if (queryMethods.isNotEmpty) {
       classBuilder
-        ..fields.add(Field((builder) => builder
-          ..modifier = FieldModifier.final$
-          ..name = '_queryAdapter'
-          ..type = refer('QueryAdapter')));
+        ..fields.add(
+          Field(
+            (builder) => builder
+              ..modifier = FieldModifier.final$
+              ..name = '_queryAdapter'
+              ..type = refer('QueryAdapter'),
+          ),
+        );
 
       final queriesRequireChangeListener =
           dao.streamEntities.isNotEmpty || dao.streamViews.isNotEmpty;
 
       constructorBuilder
-        ..initializers.add(Code(
-            "_queryAdapter = QueryAdapter(database${queriesRequireChangeListener ? ', changeListener' : ''})"));
+        ..initializers.add(
+          Code(
+            "_queryAdapter = QueryAdapter(database${queriesRequireChangeListener ? ', changeListener' : ''})",
+          ),
+        );
     }
 
     final insertionMethods = dao.insertionMethods;
@@ -70,10 +82,12 @@ class DaoWriter extends Writer {
         final fieldName = '_${entityClassName.decapitalize()}InsertionAdapter';
         final type = refer('InsertionAdapter<$entityClassName>');
 
-        final field = Field((builder) => builder
-          ..name = fieldName
-          ..type = type
-          ..modifier = FieldModifier.final$);
+        final field = Field(
+          (builder) => builder
+            ..name = fieldName
+            ..type = type
+            ..modifier = FieldModifier.final$,
+        );
 
         classBuilder.fields.add(field);
 
@@ -84,8 +98,11 @@ class DaoWriter extends Writer {
             dbHasViewStreams || streamEntities.contains(entity);
 
         constructorBuilder
-          ..initializers.add(Code(
-              "$fieldName = InsertionAdapter(database, '${entity.name}', $valueMapper${requiresChangeListener ? ', changeListener' : ''})"));
+          ..initializers.add(
+            Code(
+              "$fieldName = InsertionAdapter(database, '${entity.name}', $valueMapper${requiresChangeListener ? ', changeListener' : ''})",
+            ),
+          );
       }
     }
 
@@ -98,10 +115,12 @@ class DaoWriter extends Writer {
         final fieldName = '_${entityClassName.decapitalize()}UpdateAdapter';
         final type = refer('UpdateAdapter<$entityClassName>');
 
-        final field = Field((builder) => builder
-          ..name = fieldName
-          ..type = type
-          ..modifier = FieldModifier.final$);
+        final field = Field(
+          (builder) => builder
+            ..name = fieldName
+            ..type = type
+            ..modifier = FieldModifier.final$,
+        );
 
         classBuilder.fields.add(field);
 
@@ -112,8 +131,11 @@ class DaoWriter extends Writer {
             dbHasViewStreams || streamEntities.contains(entity);
 
         constructorBuilder
-          ..initializers.add(Code(
-              "$fieldName = UpdateAdapter(database, '${entity.name}', ${entity.primaryKey.fields.map((field) => '\'${field.columnName}\'').toList()}, $valueMapper${requiresChangeListener ? ', changeListener' : ''})"));
+          ..initializers.add(
+            Code(
+              "$fieldName = UpdateAdapter(database, '${entity.name}', ${entity.primaryKey.fields.map((field) => '\'${field.columnName}\'').toList()}, $valueMapper${requiresChangeListener ? ', changeListener' : ''})",
+            ),
+          );
       }
     }
 
@@ -126,10 +148,12 @@ class DaoWriter extends Writer {
         final fieldName = '_${entityClassName.decapitalize()}DeletionAdapter';
         final type = refer('DeletionAdapter<$entityClassName>');
 
-        final field = Field((builder) => builder
-          ..name = fieldName
-          ..type = type
-          ..modifier = FieldModifier.final$);
+        final field = Field(
+          (builder) => builder
+            ..name = fieldName
+            ..type = type
+            ..modifier = FieldModifier.final$,
+        );
 
         classBuilder.fields.add(field);
 
@@ -140,8 +164,11 @@ class DaoWriter extends Writer {
             dbHasViewStreams || streamEntities.contains(entity);
 
         constructorBuilder
-          ..initializers.add(Code(
-              "$fieldName = DeletionAdapter(database, '${entity.name}', ${entity.primaryKey.fields.map((field) => '\'${field.columnName}\'').toList()}, $valueMapper${requiresChangeListener ? ', changeListener' : ''})"));
+          ..initializers.add(
+            Code(
+              "$fieldName = DeletionAdapter(database, '${entity.name}', ${entity.primaryKey.fields.map((field) => '\'${field.columnName}\'').toList()}, $valueMapper${requiresChangeListener ? ', changeListener' : ''})",
+            ),
+          );
       }
     }
 
@@ -156,55 +183,52 @@ class DaoWriter extends Writer {
     return classBuilder.build();
   }
 
-  List<Field> _createFields(
-    final String databaseName,
-    final String changeListenerName,
-  ) {
-    final databaseField = Field((builder) => builder
-      ..name = databaseName
-      ..type = refer('sqflite.DatabaseExecutor')
-      ..modifier = FieldModifier.final$);
+  List<Field> _createFields(String databaseName, String changeListenerName) {
+    final databaseField = Field(
+      (builder) => builder
+        ..name = databaseName
+        ..type = refer('sqflite.DatabaseExecutor')
+        ..modifier = FieldModifier.final$,
+    );
 
-    final changeListenerField = Field((builder) => builder
-      ..name = changeListenerName
-      ..type = refer('StreamController<String>')
-      ..modifier = FieldModifier.final$);
+    final changeListenerField = Field(
+      (builder) => builder
+        ..name = changeListenerName
+        ..type = refer('StreamController<String>')
+        ..modifier = FieldModifier.final$,
+    );
 
     return [databaseField, changeListenerField];
   }
 
   List<Method> _generateInsertionMethods(
-    final List<InsertionMethod> insertionMethods,
+    List<InsertionMethod> insertionMethods,
   ) {
     return insertionMethods
         .map((method) => InsertionMethodWriter(method).write())
         .toList();
   }
 
-  List<Method> _generateUpdateMethods(
-    final List<UpdateMethod> updateMethods,
-  ) {
+  List<Method> _generateUpdateMethods(List<UpdateMethod> updateMethods) {
     return updateMethods
         .map((method) => UpdateMethodWriter(method).write())
         .toList();
   }
 
-  List<Method> _generateDeletionMethods(
-    final List<DeletionMethod> deletionMethods,
-  ) {
+  List<Method> _generateDeletionMethods(List<DeletionMethod> deletionMethods) {
     return deletionMethods
         .map((method) => DeletionMethodWriter(method).write())
         .toList();
   }
 
-  List<Method> _generateQueryMethods(final List<QueryMethod> queryMethods) {
+  List<Method> _generateQueryMethods(List<QueryMethod> queryMethods) {
     return queryMethods
         .map((method) => QueryMethodWriter(method).write())
         .toList();
   }
 
   List<Method> _generateTransactionMethods(
-    final List<TransactionMethod> transactionMethods,
+    List<TransactionMethod> transactionMethods,
   ) {
     return transactionMethods
         .map((method) => TransactionMethodWriter(method).write())

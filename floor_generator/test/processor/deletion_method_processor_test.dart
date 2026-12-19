@@ -8,109 +8,136 @@ import '../test_utils.dart';
 void main() {
   group('expected errors', () {
     test('when not accepting Parameter', () async {
-      final deletionMethod = await '''
+      final deletionMethod =
+          await '''
       @delete
       Future<void> deletePerson();
     '''
-          .asDaoMethodElement();
+              .asDaoMethodElement();
       final entities = await getPersonEntity();
 
-      final actual =
-          () => DeletionMethodProcessor(deletionMethod, [entities]).process();
+      final actual = () =>
+          DeletionMethodProcessor(deletionMethod, [entities]).process();
 
       expect(
-          actual,
-          throwsInvalidGenerationSourceError(InvalidGenerationSourceError(
+        actual,
+        throwsInvalidGenerationSourceError(
+          InvalidGenerationSourceError(
             'There is no parameter supplied for this method. Please add one.',
             element: deletionMethod,
-          )));
+          ),
+        ),
+      );
     });
     test('when accepting more than one Parameter', () async {
-      final deletionMethod = await '''
+      final deletionMethod =
+          await '''
       @delete
       Future<void> deletePerson(Person p1, Person p2);
     '''
-          .asDaoMethodElement();
+              .asDaoMethodElement();
       final entities = await getPersonEntity();
 
-      final actual =
-          () => DeletionMethodProcessor(deletionMethod, [entities]).process();
+      final actual = () =>
+          DeletionMethodProcessor(deletionMethod, [entities]).process();
 
       expect(
-          actual,
-          throwsInvalidGenerationSourceError(InvalidGenerationSourceError(
+        actual,
+        throwsInvalidGenerationSourceError(
+          InvalidGenerationSourceError(
             'Only one parameter is allowed on this.',
             element: deletionMethod,
-          )));
+          ),
+        ),
+      );
     });
     test('when not accepting an Entity', () async {
-      final deletionMethod = await '''
+      final deletionMethod =
+          await '''
       @delete
       Future<void> deletePerson(int p2);
     '''
-          .asDaoMethodElement();
+              .asDaoMethodElement();
       final entities = await getPersonEntity();
 
-      final actual =
-          () => DeletionMethodProcessor(deletionMethod, [entities]).process();
+      final actual = () =>
+          DeletionMethodProcessor(deletionMethod, [entities]).process();
 
       expect(
-          actual,
-          throwsInvalidGenerationSourceError(InvalidGenerationSourceError(
+        actual,
+        throwsInvalidGenerationSourceError(
+          InvalidGenerationSourceError(
             'You are trying to change an object which is not an entity.',
             element: deletionMethod,
-          )));
+          ),
+        ),
+      );
     });
     test('when not returning Future', () async {
-      final deletionMethod = await '''
+      final deletionMethod =
+          await '''
       @delete
       void deletePerson(Person person);
     '''
-          .asDaoMethodElement();
+              .asDaoMethodElement();
       final entities = await getPersonEntity();
 
-      final actual =
-          () => DeletionMethodProcessor(deletionMethod, [entities]).process();
+      final actual = () =>
+          DeletionMethodProcessor(deletionMethod, [entities]).process();
 
       expect(
-          actual,
-          throwsInvalidGenerationSourceError(
-              ChangeMethodProcessorError(deletionMethod, 'Deletion')
-                  .doesNotReturnFuture));
+        actual,
+        throwsInvalidGenerationSourceError(
+          ChangeMethodProcessorError(
+            deletionMethod,
+            'Deletion',
+          ).doesNotReturnFuture,
+        ),
+      );
     });
     test('when returning a List', () async {
-      final deletionMethod = await '''
+      final deletionMethod =
+          await '''
       @delete
       Future<List<int>> deletePerson(Person person);
     '''
-          .asDaoMethodElement();
+              .asDaoMethodElement();
       final entities = await getPersonEntity();
 
-      final actual =
-          () => DeletionMethodProcessor(deletionMethod, [entities]).process();
+      final actual = () =>
+          DeletionMethodProcessor(deletionMethod, [entities]).process();
 
       expect(
-          actual,
-          throwsInvalidGenerationSourceError(
-              ChangeMethodProcessorError(deletionMethod, 'Deletion')
-                  .shouldNotReturnList));
+        actual,
+        throwsInvalidGenerationSourceError(
+          ChangeMethodProcessorError(
+            deletionMethod,
+            'Deletion',
+          ).shouldNotReturnList,
+        ),
+      );
     });
     test('when not returning int or void', () async {
-      final deletionMethod = await '''
+      final deletionMethod =
+          await '''
       @delete
       Future<bool> deletePerson(Person person);
     '''
-          .asDaoMethodElement();
+              .asDaoMethodElement();
       final entities = await getPersonEntity();
 
-      final actual =
-          () => DeletionMethodProcessor(deletionMethod, [entities]).process();
+      final actual = () =>
+          DeletionMethodProcessor(deletionMethod, [entities]).process();
 
       expect(
-          actual,
-          throwsInvalidGenerationSourceError(
-              ChangeMethodProcessorError(deletionMethod, 'Deletion')
-                  .doesNotReturnVoidNorInt));
+        actual,
+        throwsInvalidGenerationSourceError(
+          ChangeMethodProcessorError(
+            deletionMethod,
+            'Deletion',
+          ).doesNotReturnVoidNorInt,
+        ),
+      );
     });
   });
 }

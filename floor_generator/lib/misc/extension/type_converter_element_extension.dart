@@ -10,8 +10,11 @@ import 'package:floor_generator/value_object/type_converter.dart';
 extension TypeConverterElementExtension on Element {
   /// Returns a set of [TypeConverter]s found in the @TypeConverters
   /// annotation on this element
-  Set<TypeConverter> getTypeConverters(final TypeConverterScope scope) {
+  Set<TypeConverter> getTypeConverters(TypeConverterScope scope) {
+    // Floor intentionally supports its experimental converter annotation.
+    // ignore: experimental_member_use
     if (hasAnnotation(annotations.TypeConverters)) {
+      // ignore: experimental_member_use
       final typeConverterElements = getAnnotation(annotations.TypeConverters)
           ?.getField(AnnotationField.typeConverterValue)
           ?.toListValue()
@@ -19,21 +22,20 @@ extension TypeConverterElementExtension on Element {
 
       if (typeConverterElements == null || typeConverterElements.isEmpty) {
         throw ProcessorError(
-          message:
-              'There are no type converts defined even though the @TypeConverters annotation is used.',
+          message: 'There are no type converts defined even though the @TypeConverters annotation is used.',
           todo: 'Supply a type converter class to the annotation.',
           element: this,
         );
       }
 
-      final typeConverterClassElements =
-          typeConverterElements.cast<ClassElement>();
+      final typeConverterClassElements = typeConverterElements
+          .cast<ClassElement>();
 
-      if (typeConverterClassElements
-          .any((element) => !element.isTypeConverter)) {
+      if (typeConverterClassElements.any(
+        (element) => !element.isTypeConverter,
+      )) {
         throw ProcessorError(
-          message:
-              'Only classes that inherit from TypeConverter can be used as type converters.',
+          message: 'Only classes that inherit from TypeConverter can be used as type converters.',
           todo: 'Make sure use a class that inherits from TypeConverter.',
           element: this,
         );

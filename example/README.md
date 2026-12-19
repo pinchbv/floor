@@ -1,7 +1,17 @@
 # Floor
 **The typesafe, reactive and lightweight SQLite abstraction for your Flutter applications (iOS, Android, Linux, macOS, Windows)**
 
-This is an example on how to use the library.
+This is an example on how to use the library. It requires Flutter 3.50 or later and Dart 3.14 or later. CI uses Flutter 3.50.3.
+
+Run these commands from the example directory.
+
+```sh
+flutter pub get
+dart run build_runner build
+flutter test
+```
+
+Android builds require JDK 17 or later. The iOS example targets iOS 15 or later.
 
 ---
 

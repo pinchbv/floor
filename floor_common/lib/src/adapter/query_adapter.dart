@@ -1,9 +1,8 @@
 import 'dart:async';
 
-import 'package:sqflite_common/sqlite_api.dart';
 import 'package:collection/collection.dart';
 import 'package:floor_common/src/util/string_utils.dart';
-
+import 'package:sqflite_common/sqlite_api.dart';
 import 'package:sqlparser/sqlparser.dart';
 
 import '../util/constants.dart';
@@ -15,16 +14,16 @@ class QueryAdapter {
   late final SqlEngine _sqlEngine = SqlEngine();
 
   QueryAdapter(
-    final DatabaseExecutor database, [
-    final StreamController<String>? changeListener,
-  ])  : _database = database,
-        _changeListener = changeListener;
+    DatabaseExecutor database, [
+    StreamController<String>? changeListener,
+  ]) : _database = database,
+       _changeListener = changeListener;
 
   /// Executes a SQLite query that may return a single value.
   Future<T?> query<T>(
-    final String sql, {
-    final List<Object>? arguments,
-    required final T Function(Map<String, Object?>) mapper,
+    String sql, {
+    List<Object>? arguments,
+    required T Function(Map<String, Object?>) mapper,
   }) async {
     final rows = await _preformQuery(sql, arguments);
 
@@ -39,9 +38,9 @@ class QueryAdapter {
 
   /// Executes a SQLite query that may return multiple values.
   Future<List<T>> queryList<T>(
-    final String sql, {
-    final List<Object>? arguments,
-    required final T Function(Map<String, Object?>) mapper,
+    String sql, {
+    List<Object>? arguments,
+    required T Function(Map<String, Object?>) mapper,
   }) async {
     final rootNode = _parseRootNode(sql);
 
@@ -51,33 +50,42 @@ class QueryAdapter {
           .then((rows) => rows.map((row) => mapper(row)).toList());
     } else {
       throw StateError(
-          'Unsupported query "$sql" for List return type. It should be SELECT, since DELETE, UPDATE, INSERT returns `int` type.');
+        'Unsupported query "$sql" for List return type. It should be SELECT, since DELETE, UPDATE, INSERT returns `int` type.',
+      );
     }
   }
 
-  Future<void> queryNoReturn(
-    final String sql, {
-    final List<Object>? arguments,
-  }) async {
+  Future<void> queryNoReturn(String sql, {List<Object>? arguments}) async {
     await _preformQuery(sql, arguments);
   }
 
   /// Executes a SQLite query that returns a stream of single query results
   /// or `null`.
   Stream<T?> queryStream<T>(
-    final String sql, {
-    final List<Object>? arguments,
-    required final String queryableName,
-    required final bool isView,
-    required final T Function(Map<String, Object?>) mapper,
+    String sql, {
+    List<Object>? arguments,
+    required String queryableName,
+    required bool isView,
+    required T Function(Map<String, Object?>) mapper,
   }) {
     // ignore: close_sinks
     final changeListener = ArgumentError.checkNotNull(_changeListener);
     final controller = StreamController<T?>.broadcast();
 
     Future<void> executeQueryAndNotifyController() async {
-      final result = await query(sql, arguments: arguments, mapper: mapper);
-      controller.add(result);
+      if (controller.isClosed || !controller.hasListener) return;
+
+      try {
+        final result = await query(sql, arguments: arguments, mapper: mapper);
+        if (!controller.isClosed && controller.hasListener) {
+          controller.add(result);
+        }
+      } catch (error, stackTrace) {
+        // Cancellation may race with an in-flight query during database close.
+        if (!controller.isClosed && controller.hasListener) {
+          controller.addError(error, stackTrace);
+        }
+      }
     }
 
     controller.onListen = () async => executeQueryAndNotifyController();
@@ -85,8 +93,10 @@ class QueryAdapter {
     // listen on all updates if the stream is on a view, only listen to the
     // name of the table if the stream is on a entity.
     final subscription = changeListener.stream
-        .where((updatedTable) =>
-            isView || updatedTable.equals(queryableName, ignoreCase: true))
+        .where(
+          (updatedTable) =>
+              isView || updatedTable.equals(queryableName, ignoreCase: true),
+        )
         .listen(
           (_) async => executeQueryAndNotifyController(),
           onDone: () => controller.close(),
@@ -99,27 +109,44 @@ class QueryAdapter {
 
   /// Executes a SQLite query that returns a stream of multiple query results.
   Stream<List<T>> queryListStream<T>(
-    final String sql, {
-    final List<Object>? arguments,
-    required final String queryableName,
-    required final bool isView,
-    required final T Function(Map<String, Object?>) mapper,
+    String sql, {
+    List<Object>? arguments,
+    required String queryableName,
+    required bool isView,
+    required T Function(Map<String, Object?>) mapper,
   }) {
     // ignore: close_sinks
     final changeListener = ArgumentError.checkNotNull(_changeListener);
     final controller = StreamController<List<T>>.broadcast();
 
     Future<void> executeQueryAndNotifyController() async {
-      final result = await queryList(sql, arguments: arguments, mapper: mapper);
-      controller.add(result);
+      if (controller.isClosed || !controller.hasListener) return;
+
+      try {
+        final result = await queryList(
+          sql,
+          arguments: arguments,
+          mapper: mapper,
+        );
+        if (!controller.isClosed && controller.hasListener) {
+          controller.add(result);
+        }
+      } catch (error, stackTrace) {
+        // Cancellation may race with an in-flight query during database close.
+        if (!controller.isClosed && controller.hasListener) {
+          controller.addError(error, stackTrace);
+        }
+      }
     }
 
     controller.onListen = () async => executeQueryAndNotifyController();
 
     // Views listen on all events, Entities only on events that changed the same entity.
     final subscription = changeListener.stream
-        .where((updatedTable) =>
-            isView || updatedTable.equals(queryableName, ignoreCase: true))
+        .where(
+          (updatedTable) =>
+              isView || updatedTable.equals(queryableName, ignoreCase: true),
+        )
         .listen(
           (_) async => executeQueryAndNotifyController(),
           onDone: () => controller.close(),
@@ -158,10 +185,7 @@ class QueryAdapter {
   }
 
   /// Checks the query result, if it is a table change, notifies by table name.
-  void _notifyIfChanged(
-    String tableName,
-    List<Map<String, Object?>> result,
-  ) {
+  void _notifyIfChanged(String tableName, List<Map<String, Object?>> result) {
     final count = result.firstOrNull?[changedRowsKey];
     if (tableName.isNotEmpty && count is int && count > 0) {
       _changeListener?.add(tableName);
@@ -170,9 +194,10 @@ class QueryAdapter {
 
   /// Converts the modification `int` result to a query result.
   FutureOr<List<Map<String, Object?>>> _mapResult(int value) => [
-        {changedRowsKey: value}
-      ];
+    {changedRowsKey: value},
+  ];
 
   /// Parses a root node to validate SQL
-  AstNode _parseRootNode(String sql) => _sqlEngine.parse(sql).rootNode;
+  AstNode _parseRootNode(String sql) =>
+      _sqlEngine.parse(sql).rootNode;
 }

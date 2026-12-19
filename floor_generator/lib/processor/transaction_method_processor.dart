@@ -9,18 +9,18 @@ class TransactionMethodProcessor implements Processor<TransactionMethod> {
   final String _databaseName;
 
   TransactionMethodProcessor(
-    final MethodElement methodElement,
-    final String daoGetterName,
-    final String databaseName,
-  )   : _methodElement = methodElement,
-        _daoGetterName = daoGetterName,
-        _databaseName = databaseName;
+    MethodElement methodElement,
+    String daoGetterName,
+    String databaseName,
+  ) : _methodElement = methodElement,
+      _daoGetterName = daoGetterName,
+      _databaseName = databaseName;
 
   @override
   TransactionMethod process() {
     final name = _methodElement.displayName;
     final returnType = _methodElement.returnType;
-    final parameterElements = _methodElement.parameters;
+    final parameterElements = _methodElement.formalParameters;
 
     if (!returnType.isDartAsyncFuture) {
       throw TransactionMethodProcessorError(_methodElement).shouldReturnFuture;

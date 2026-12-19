@@ -10,10 +10,10 @@ class InsertionMethodWriter implements Writer {
   final ChangeMethodWriterHelper _helper;
 
   InsertionMethodWriter(
-    final InsertionMethod method, [
-    final ChangeMethodWriterHelper? helper,
-  ])  : _method = method,
-        _helper = helper ?? ChangeMethodWriterHelper(method);
+    InsertionMethod method, [
+    ChangeMethodWriterHelper? helper,
+  ]) : _method = method,
+       _helper = helper ?? ChangeMethodWriterHelper(method);
 
   @override
   Method write() {
@@ -23,8 +23,8 @@ class InsertionMethodWriter implements Writer {
   }
 
   String _generateMethodBody() {
-    final entityClassName =
-        _method.entity.classElement.displayName.decapitalize();
+    final entityClassName = _method.entity.classElement.displayName
+        .decapitalize();
     final methodSignatureParameterName = _method.parameterElement.displayName;
 
     if (_method.flattenedReturnType is VoidType) {
@@ -42,8 +42,8 @@ class InsertionMethodWriter implements Writer {
   }
 
   String _generateVoidReturnMethodBody(
-    final String methodSignatureParameterName,
-    final String entityClassName,
+    String methodSignatureParameterName,
+    String entityClassName,
   ) {
     if (_method.changesMultipleItems) {
       return 'await _${entityClassName}InsertionAdapter.insertList($methodSignatureParameterName, ${_method.onConflict});';
@@ -53,8 +53,8 @@ class InsertionMethodWriter implements Writer {
   }
 
   String _generateIntReturnMethodBody(
-    final String methodSignatureParameterName,
-    final String entityClassName,
+    String methodSignatureParameterName,
+    String entityClassName,
   ) {
     if (_method.changesMultipleItems) {
       return 'return _${entityClassName}InsertionAdapter.insertListAndReturnIds($methodSignatureParameterName, ${_method.onConflict});';

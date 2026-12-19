@@ -131,8 +131,8 @@ abstract class AppDatabase extends FloorDatabase {
 
 ### 5. Run the Code Generator
 
-Run the generator with `flutter packages pub run build_runner build`.
-To automatically run it, whenever a file changes, use `flutter packages pub run build_runner watch`.
+Run the generator with `dart run build_runner build`.
+To automatically run it, whenever a file changes, use `dart run build_runner watch`.
 
 ### 6. Use the Generated Code
 

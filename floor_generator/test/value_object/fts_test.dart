@@ -4,10 +4,7 @@ import 'package:test/test.dart';
 void main() {
   group('Fts tests', () {
     test('Fts3 Definition', () {
-      final Fts fts = Fts3(
-        'simple',
-        [],
-      );
+      final Fts fts = Fts3('simple', []);
 
       final usingOptionActual = fts.usingOption;
 
@@ -23,10 +20,7 @@ void main() {
     });
 
     test('Fts4 Definition', () {
-      final Fts fts = Fts4(
-        'icu',
-        ['th_TH'],
-      );
+      final Fts fts = Fts4('icu', ['th_TH']);
 
       final usingOptionActual = fts.usingOption;
 
@@ -43,10 +37,7 @@ void main() {
   });
 
   test('Fts toString', () {
-    final Fts fts = Fts4(
-      'icu',
-      ['th_TH'],
-    );
+    final Fts fts = Fts4('icu', ['th_TH']);
 
     final actual = fts.toString();
 

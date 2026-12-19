@@ -17,12 +17,15 @@ void main() {
 
       final actual = InsertionMethodWriter(insertionMethod).write();
 
-      expect(actual, equalsDart(r'''
+      expect(
+        actual,
+        equalsDart(r'''
         @override
         Future<void> insertPerson(Person person) async {
           await _personInsertionAdapter.insert(person, OnConflictStrategy.abort);
         }
-      '''));
+      '''),
+      );
     });
 
     test('insert person list', () async {
@@ -33,12 +36,15 @@ void main() {
 
       final actual = InsertionMethodWriter(insertionMethod).write();
 
-      expect(actual, equalsDart('''
+      expect(
+        actual,
+        equalsDart('''
         @override
         Future<void> insertPersons(List<Person> persons) async {
           await _personInsertionAdapter.insertList(persons, OnConflictStrategy.abort);
         }
-      '''));
+      '''),
+      );
     });
   });
 
@@ -51,12 +57,15 @@ void main() {
 
       final actual = InsertionMethodWriter(insertionMethod).write();
 
-      expect(actual, equalsDart('''
+      expect(
+        actual,
+        equalsDart('''
         @override
         Future<int> insertPersonWithReturn(Person person) {
           return _personInsertionAdapter.insertAndReturnId(person, OnConflictStrategy.abort);
         }
-      '''));
+      '''),
+      );
     });
 
     test('insert person list', () async {
@@ -67,12 +76,15 @@ void main() {
 
       final actual = InsertionMethodWriter(insertionMethod).write();
 
-      expect(actual, equalsDart('''
+      expect(
+        actual,
+        equalsDart('''
         @override
         Future<List<int>> insertPersonsWithReturn(List<Person> persons) {
           return _personInsertionAdapter.insertListAndReturnIds(persons, OnConflictStrategy.abort);
         }
-      '''));
+      '''),
+      );
     });
   });
 
@@ -84,18 +96,19 @@ void main() {
 
     final actual = InsertionMethodWriter(insertionMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
         @override
         Future<void> insertPerson(Person person) async {
           await _personInsertionAdapter.insert(person, OnConflictStrategy.replace);
         }
-      '''));
+      '''),
+    );
   });
 }
 
-Future<InsertionMethod> _createInsertionMethod(
-  final String methodSignature,
-) async {
+Future<InsertionMethod> _createInsertionMethod(String methodSignature) async {
   final dao = await createDao(methodSignature);
   return dao.insertionMethods.first;
 }

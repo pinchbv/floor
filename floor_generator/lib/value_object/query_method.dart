@@ -29,7 +29,7 @@ class QueryMethod {
   /// Stream<List<T>> -> T
   final DartType flattenedReturnType;
 
-  final List<ParameterElement> parameters;
+  final List<FormalParameterElement> parameters;
 
   final Queryable? queryable;
 

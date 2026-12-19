@@ -17,7 +17,9 @@ void main() {
 
     final actual = TransactionMethodWriter(transactionMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       @override
       Future<void> replacePersons(List<Person> persons) async {
         if (database is sqflite.Transaction) {
@@ -31,7 +33,8 @@ void main() {
           });
         }
       }
-    '''));
+    '''),
+    );
   });
 
   test('Generate transaction method with integer return', () async {
@@ -44,7 +47,9 @@ void main() {
 
     final actual = TransactionMethodWriter(transactionMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       @override
       Future<int> replacePersons(List<Person> persons) async {
         if (database is sqflite.Transaction) {
@@ -58,7 +63,8 @@ void main() {
           });
         }
       }
-    '''));
+    '''),
+    );
   });
 
   test('Generate transaction method with object return', () async {
@@ -71,7 +77,9 @@ void main() {
 
     final actual = TransactionMethodWriter(transactionMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       @override
       Future<Person> replacePersons(List<Person> persons) async {
         if (database is sqflite.Transaction) {
@@ -85,7 +93,8 @@ void main() {
           });
         }
       }
-    '''));
+    '''),
+    );
   });
 
   test('Generate transaction method with nullable future return', () async {
@@ -98,7 +107,9 @@ void main() {
 
     final actual = TransactionMethodWriter(transactionMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       @override
       Future<Person>? replacePersons(List<Person> persons) async {
         if (database is sqflite.Transaction) {
@@ -112,36 +123,42 @@ void main() {
           });
         }
       }
-    '''));
+    '''),
+    );
   });
 
-  test('Generate transaction method with nullable return type parameter',
-      () async {
-    final transactionMethod = await _createTransactionMethod('''
+  test(
+    'Generate transaction method with nullable return type parameter',
+    () async {
+      final transactionMethod = await _createTransactionMethod('''
       @transaction
       Future<Person?> replacePersons(List<Person> persons) async {
         return null;
       }
     ''');
 
-    final actual = TransactionMethodWriter(transactionMethod).write();
+      final actual = TransactionMethodWriter(transactionMethod).write();
 
-    expect(actual, equalsDart(r'''
+      expect(
+        actual,
+        equalsDart(r'''
       @override
       Future<Person?> replacePersons(List<Person> persons) async {
         if (database is sqflite.Transaction) {
           return super.replacePersons(persons);
         } else {
           return (database as sqflite.Database)
-              .transaction<Person>((transaction) async {
+              .transaction<Person?>((transaction) async {
             final transactionDatabase = _$TestDatabase(changeListener)
               ..database = transaction;
             return transactionDatabase.personDao.replacePersons(persons);
           });
         }
       }
-    '''));
-  });
+    '''),
+      );
+    },
+  );
 
   test('Generate transaction method with nullable parameter', () async {
     final transactionMethod = await _createTransactionMethod('''
@@ -153,7 +170,9 @@ void main() {
 
     final actual = TransactionMethodWriter(transactionMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       @override
       Future<Person>? replacePersons(Person? person) async {
         if (database is sqflite.Transaction) {
@@ -167,12 +186,13 @@ void main() {
           });
         }
       }
-    '''));
+    '''),
+    );
   });
 }
 
 Future<TransactionMethod> _createTransactionMethod(
-  final String methodSignature,
+  String methodSignature,
 ) async {
   final dao = await createDao(methodSignature);
   return dao.transactionMethods.first;

@@ -12,7 +12,7 @@ jobs:
     timeout-minutes: 10
 
     container:
-      image: dart:3.3.0
+      image: dart:3.14.3
 
     steps:
       - name: Check out code
@@ -35,7 +35,7 @@ jobs:
     timeout-minutes: 10
 
     container:
-      image: dart:3.3.0
+      image: dart:3.14.3
 
     steps:
       - name: Check out code
@@ -55,7 +55,9 @@ jobs:
 
       - name: Run tests
         working-directory: floor_generator
-        run: dart run test_cov
+        run: |
+          dart test --coverage=coverage
+          dart run coverage:format_coverage --lcov --in=coverage --out=coverage/lcov.info --report-on=lib
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v3
@@ -79,14 +81,18 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          architecture: x64
+          flutter-version: '3.50.3'
 
       - name: Install dependencies
-        run: flutter packages get
+        run: flutter pub get
         working-directory: floor
 
+      - name: Install integration test dependencies
+        run: dart pub get
+        working-directory: floor_common
+
       - name: Run generator
-        run: flutter packages pub run build_runner build --delete-conflicting-outputs
+        run: dart run build_runner build
         working-directory: floor_common
 
       - name: Analyze
@@ -100,8 +106,10 @@ jobs:
           sudo apt-get -y install sqlite3 libsqlite3-dev
 
       - name: Run tests
-        run: flutter test --coverage --coverage-path coverage/lcov.info
         working-directory: floor_common
+        run: |
+          dart test --coverage=coverage
+          dart run coverage:format_coverage --lcov --in=coverage --out=coverage/lcov.info --report-on=lib
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v3
@@ -122,9 +130,14 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: '3.50.3'
 
       - name: Install dependencies
-        run: flutter packages get
+        run: flutter pub get
+        working-directory: example
+
+      - name: Run generator
+        run: dart run build_runner build
         working-directory: example
 
       - name: Analyze

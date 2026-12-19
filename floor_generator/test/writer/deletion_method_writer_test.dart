@@ -17,12 +17,15 @@ void main() {
 
       final actual = DeletionMethodWriter(deletionMethod).write();
 
-      expect(actual, equalsDart(r'''
+      expect(
+        actual,
+        equalsDart(r'''
         @override
         Future<void> deletePerson(Person person) async {
           await _personDeletionAdapter.delete(person);
         }
-      '''));
+      '''),
+      );
     });
 
     test('delete multiple persons', () async {
@@ -33,12 +36,15 @@ void main() {
 
       final actual = DeletionMethodWriter(deletionMethod).write();
 
-      expect(actual, equalsDart(r'''
+      expect(
+        actual,
+        equalsDart(r'''
         @override
         Future<void> deletePersons(List<Person> persons) async {
           await _personDeletionAdapter.deleteList(persons);
         }
-      '''));
+      '''),
+      );
     });
   });
 
@@ -51,12 +57,15 @@ void main() {
 
       final actual = DeletionMethodWriter(deletionMethod).write();
 
-      expect(actual, equalsDart(r'''
+      expect(
+        actual,
+        equalsDart(r'''
         @override
         Future<int> deletePerson(Person person) {
           return _personDeletionAdapter.deleteAndReturnChangedRows(person);
         }
-      '''));
+      '''),
+      );
     });
 
     test('delete multiple persons and return changed rows count', () async {
@@ -67,19 +76,20 @@ void main() {
 
       final actual = DeletionMethodWriter(deletionMethod).write();
 
-      expect(actual, equalsDart(r'''
+      expect(
+        actual,
+        equalsDart(r'''
         @override
         Future<int> deletePersons(List<Person> persons) {
           return _personDeletionAdapter.deleteListAndReturnChangedRows(persons);
         }
-      '''));
+      '''),
+      );
     });
   });
 }
 
-Future<DeletionMethod> _createDeletionMethod(
-  final String methodSignature,
-) async {
+Future<DeletionMethod> _createDeletionMethod(String methodSignature) async {
   final dao = await createDao(methodSignature);
   return dao.deletionMethods.first;
 }

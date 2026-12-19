@@ -7,7 +7,7 @@ extension DartObjectExtension on DartObject {
   /// or `null` if the enum was not valid
   String? toEnumValueString() {
     final interfaceType = type as InterfaceType;
-    final enumName = interfaceType.getDisplayString(withNullability: false);
+    final enumName = interfaceType.element.displayName;
     final enumValue = getField('_name')?.toStringValue();
     if (enumValue == null) {
       return null;

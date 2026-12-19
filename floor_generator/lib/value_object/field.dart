@@ -20,7 +20,7 @@ class Field {
   );
 
   /// The database column definition.
-  String getDatabaseDefinition(final bool autoGenerate) {
+  String getDatabaseDefinition(bool autoGenerate) {
     final columnSpecification = StringBuffer();
 
     if (autoGenerate) {

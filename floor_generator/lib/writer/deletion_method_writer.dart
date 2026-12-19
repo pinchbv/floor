@@ -10,10 +10,10 @@ class DeletionMethodWriter implements Writer {
   final ChangeMethodWriterHelper _helper;
 
   DeletionMethodWriter(
-    final DeletionMethod method, [
-    final ChangeMethodWriterHelper? helper,
-  ])  : _method = method,
-        _helper = helper ?? ChangeMethodWriterHelper(method);
+    DeletionMethod method, [
+    ChangeMethodWriterHelper? helper,
+  ]) : _method = method,
+       _helper = helper ?? ChangeMethodWriterHelper(method);
 
   @override
   Method write() {
@@ -23,9 +23,9 @@ class DeletionMethodWriter implements Writer {
   }
 
   String _generateMethodBody() {
-    final entityClassName =
-        _method.entity.classElement.displayName.decapitalize();
-    final methodSignatureParameterName = _method.parameterElement.name;
+    final entityClassName = _method.entity.classElement.displayName
+        .decapitalize();
+    final methodSignatureParameterName = _method.parameterElement.displayName;
 
     if (_method.flattenedReturnType is VoidType) {
       return _generateVoidReturnMethodBody(
@@ -42,8 +42,8 @@ class DeletionMethodWriter implements Writer {
   }
 
   String _generateVoidReturnMethodBody(
-    final String methodSignatureParameterName,
-    final String entityClassName,
+    String methodSignatureParameterName,
+    String entityClassName,
   ) {
     if (_method.changesMultipleItems) {
       return 'await _${entityClassName}DeletionAdapter.deleteList($methodSignatureParameterName);';
@@ -53,8 +53,8 @@ class DeletionMethodWriter implements Writer {
   }
 
   String _generateIntReturnMethodBody(
-    final String methodSignatureParameterName,
-    final String entityClassName,
+    String methodSignatureParameterName,
+    String entityClassName,
   ) {
     if (_method.changesMultipleItems) {
       return 'return _${entityClassName}DeletionAdapter.deleteListAndReturnChangedRows($methodSignatureParameterName);';

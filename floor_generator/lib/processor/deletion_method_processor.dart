@@ -12,17 +12,18 @@ class DeletionMethodProcessor implements Processor<DeletionMethod> {
   final ChangeMethodProcessorError _errors;
 
   DeletionMethodProcessor(
-    final MethodElement methodElement,
-    final List<Entity> entities, [
-    final ChangeMethodProcessorHelper? changeMethodProcessorHelper,
-  ])  : _methodElement = methodElement,
-        _errors = ChangeMethodProcessorError(methodElement, 'Deletion'),
-        _helper = changeMethodProcessorHelper ??
-            ChangeMethodProcessorHelper(methodElement, entities);
+    MethodElement methodElement,
+    List<Entity> entities, [
+    ChangeMethodProcessorHelper? changeMethodProcessorHelper,
+  ]) : _methodElement = methodElement,
+       _errors = ChangeMethodProcessorError(methodElement, 'Deletion'),
+       _helper =
+           changeMethodProcessorHelper ??
+           ChangeMethodProcessorHelper(methodElement, entities);
 
   @override
   DeletionMethod process() {
-    final name = _methodElement.name;
+    final name = _methodElement.displayName;
     final returnType = _methodElement.returnType;
 
     _assertMethodReturnsFuture(returnType);
@@ -37,8 +38,9 @@ class DeletionMethodProcessor implements Processor<DeletionMethod> {
     }
 
     final parameterElement = _helper.getParameterElement();
-    final flattenedParameterType =
-        _helper.getFlattenedParameterType(parameterElement);
+    final flattenedParameterType = _helper.getFlattenedParameterType(
+      parameterElement,
+    );
 
     final entity = _helper.getEntity(flattenedParameterType);
 
@@ -52,17 +54,17 @@ class DeletionMethodProcessor implements Processor<DeletionMethod> {
     );
   }
 
-  DartType _getFlattenedReturnType(final DartType returnType) {
+  DartType _getFlattenedReturnType(DartType returnType) {
     return _methodElement.library.typeSystem.flatten(returnType);
   }
 
-  void _assertMethodReturnsNoList(final DartType flattenedReturnType) {
+  void _assertMethodReturnsNoList(DartType flattenedReturnType) {
     if (flattenedReturnType.isDartCoreList) {
       throw _errors.shouldNotReturnList;
     }
   }
 
-  void _assertMethodReturnsFuture(final DartType returnType) {
+  void _assertMethodReturnsFuture(DartType returnType) {
     if (!returnType.isDartAsyncFuture) {
       throw _errors.doesNotReturnFuture;
     }

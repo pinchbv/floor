@@ -5,8 +5,8 @@ import 'package:source_gen/source_gen.dart';
 class EntityProcessorError {
   final ClassElement _classElement;
 
-  EntityProcessorError(final ClassElement classElement)
-      : _classElement = classElement;
+  EntityProcessorError(ClassElement classElement)
+    : _classElement = classElement;
 
   InvalidGenerationSourceError get missingPrimaryKey {
     return InvalidGenerationSourceError(
@@ -53,29 +53,26 @@ class EntityProcessorError {
   InvalidGenerationSourceError get missingIndexColumnName {
     return InvalidGenerationSourceError(
       'No index column name defined.',
-      todo:
-          "Make sure to add an index column name like: Index(values: ['foo'])').",
+      todo: "Make sure to add an index column name like: Index(values: ['foo'])').",
       element: _classElement,
     );
   }
 
-  InvalidGenerationSourceError noMatchingColumn(
-    final String columnName,
-  ) {
+  InvalidGenerationSourceError noMatchingColumn(String columnName) {
     return InvalidGenerationSourceError(
       'No matching column found for the given index. (`$columnName`)',
-      todo:
-          "Make sure to add a correct index column name like: Index(values: ['foo'])').",
+      todo: "Make sure to add a correct index column name like: Index(values: ['foo'])').",
       element: _classElement,
     );
   }
 
   InvalidGenerationSourceError wrongForeignKeyAction(
-      DartObject field, String triggerName) {
+    DartObject field,
+    String triggerName,
+  ) {
     return InvalidGenerationSourceError(
       'No ForeignKeyAction with the value $field exists for the $triggerName trigger.',
-      todo:
-          'Make sure to add a correct ForeignKeyAction like `ForeignKeyAction.noAction` or leave it out entirely.',
+      todo: 'Make sure to add a correct ForeignKeyAction like `ForeignKeyAction.noAction` or leave it out entirely.',
       element: _classElement,
     );
   }

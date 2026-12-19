@@ -6,87 +6,109 @@ import '../test_utils.dart';
 
 void main() {
   test('Collects on conflict strategy', () async {
-    final insertionMethod = await '''
+    final insertionMethod =
+        await '''
       @Update(onConflict: OnConflictStrategy.replace)
       Future<void> updatePerson(Person person);
     '''
-        .asDaoMethodElement();
+            .asDaoMethodElement();
     final entities = await getPersonEntity();
 
-    final actual =
-        UpdateMethodProcessor(insertionMethod, [entities]).process().onConflict;
+    final actual = UpdateMethodProcessor(insertionMethod, [
+      entities,
+    ]).process().onConflict;
 
     expect(actual, equals('OnConflictStrategy.replace'));
   });
 
   group('expected errors', () {
     test('on wrong onConflict value', () async {
-      final updateMethod = await '''
+      final updateMethod =
+          await '''
       @Update(onConflict: OnConflictStrategy.doesnotexist)
       Future<void> updatePerson(Person person);
    '''
-          .asDaoMethodElement();
+              .asDaoMethodElement();
       final entities = await getPersonEntity();
 
-      final actual =
-          () => UpdateMethodProcessor(updateMethod, [entities]).process();
+      final actual = () =>
+          UpdateMethodProcessor(updateMethod, [entities]).process();
 
       expect(
-          actual,
-          throwsInvalidGenerationSourceError(
-              ChangeMethodProcessorError(updateMethod, 'Update')
-                  .wrongOnConflictValue));
+        actual,
+        throwsInvalidGenerationSourceError(
+          ChangeMethodProcessorError(
+            updateMethod,
+            'Update',
+          ).wrongOnConflictValue,
+        ),
+      );
     });
     test('when not returning Future', () async {
-      final updateMethod = await '''
+      final updateMethod =
+          await '''
       @update
       void updatePerson(Person person);
     '''
-          .asDaoMethodElement();
+              .asDaoMethodElement();
       final entities = await getPersonEntity();
 
-      final actual =
-          () => UpdateMethodProcessor(updateMethod, [entities]).process();
+      final actual = () =>
+          UpdateMethodProcessor(updateMethod, [entities]).process();
 
       expect(
-          actual,
-          throwsInvalidGenerationSourceError(
-              ChangeMethodProcessorError(updateMethod, 'Update')
-                  .doesNotReturnFuture));
+        actual,
+        throwsInvalidGenerationSourceError(
+          ChangeMethodProcessorError(
+            updateMethod,
+            'Update',
+          ).doesNotReturnFuture,
+        ),
+      );
     });
     test('when returning a List', () async {
-      final updateMethod = await '''
+      final updateMethod =
+          await '''
       @update
       Future<List<int>> updatePerson(Person person);
     '''
-          .asDaoMethodElement();
+              .asDaoMethodElement();
       final entities = await getPersonEntity();
 
-      final actual =
-          () => UpdateMethodProcessor(updateMethod, [entities]).process();
+      final actual = () =>
+          UpdateMethodProcessor(updateMethod, [entities]).process();
 
       expect(
-          actual,
-          throwsInvalidGenerationSourceError(
-              ChangeMethodProcessorError(updateMethod, 'Update')
-                  .shouldNotReturnList));
+        actual,
+        throwsInvalidGenerationSourceError(
+          ChangeMethodProcessorError(
+            updateMethod,
+            'Update',
+          ).shouldNotReturnList,
+        ),
+      );
     });
     test('when not returning int or void', () async {
-      final updateMethod = await '''
+      final updateMethod =
+          await '''
       @update
       Future<bool> updatePerson(Person person);
     '''
-          .asDaoMethodElement();
+              .asDaoMethodElement();
       final entities = await getPersonEntity();
 
-      final actual =
-          () => UpdateMethodProcessor(updateMethod, [entities]).process();
+      final actual = () =>
+          UpdateMethodProcessor(updateMethod, [entities]).process();
 
       expect(
-          actual,
-          throwsInvalidGenerationSourceError(
-              ChangeMethodProcessorError(updateMethod, 'Update')
-                  .doesNotReturnVoidNorInt));
+        actual,
+        throwsInvalidGenerationSourceError(
+          ChangeMethodProcessorError(
+            updateMethod,
+            'Update',
+          ).doesNotReturnVoidNorInt,
+        ),
+      );
     });
   });
 }

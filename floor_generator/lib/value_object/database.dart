@@ -28,9 +28,8 @@ class Database {
     this.version,
     this.databaseTypeConverters,
     this.allTypeConverters,
-  )   : streamEntities =
-            daoGetters.expand((dg) => dg.dao.streamEntities).toSet(),
-        hasViewStreams = daoGetters.any((dg) => dg.dao.streamViews.isNotEmpty);
+  ) : streamEntities = daoGetters.expand((dg) => dg.dao.streamEntities).toSet(),
+      hasViewStreams = daoGetters.any((dg) => dg.dao.streamViews.isNotEmpty);
 
   @override
   bool operator ==(Object other) =>

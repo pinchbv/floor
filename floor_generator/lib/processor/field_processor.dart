@@ -1,6 +1,5 @@
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
-import 'package:collection/collection.dart';
 import 'package:floor_annotation/floor_annotation.dart' as annotations;
 import 'package:floor_generator/misc/constants.dart';
 import 'package:floor_generator/misc/extension/dart_type_extension.dart';
@@ -16,21 +15,19 @@ class FieldProcessor extends Processor<Field> {
   final FieldElement _fieldElement;
   final TypeConverter? _typeConverter;
 
-  FieldProcessor(
-    final FieldElement fieldElement,
-    final TypeConverter? typeConverter,
-  )   : _fieldElement = fieldElement,
-        _typeConverter = typeConverter;
+  FieldProcessor(FieldElement fieldElement, TypeConverter? typeConverter)
+    : _fieldElement = fieldElement,
+      _typeConverter = typeConverter;
 
   @override
   Field process() {
-    final name = _fieldElement.name;
+    final name = _fieldElement.displayName;
     final columnName = _getColumnName(name);
     final isNullable = _fieldElement.type.isNullable;
     final typeConverter = {
       ..._fieldElement.getTypeConverters(TypeConverterScope.field),
-      _typeConverter
-    }.whereNotNull().closestOrNull;
+      _typeConverter,
+    }.nonNulls.closestOrNull;
 
     return Field(
       _fieldElement,
@@ -42,17 +39,17 @@ class FieldProcessor extends Processor<Field> {
     );
   }
 
-  String _getColumnName(final String name) {
+  String _getColumnName(String name) {
     return _fieldElement.hasAnnotation(annotations.ColumnInfo)
         ? _fieldElement
-                .getAnnotation(annotations.ColumnInfo)
-                ?.getField(AnnotationField.columnInfoName)
-                ?.toStringValue() ??
-            name
+                  .getAnnotation(annotations.ColumnInfo)
+                  ?.getField(AnnotationField.columnInfoName)
+                  ?.toStringValue() ??
+              name
         : name;
   }
 
-  String _getSqlType(final TypeConverter? typeConverter) {
+  String _getSqlType(TypeConverter? typeConverter) {
     final type = _fieldElement.type;
     if (typeConverter != null) {
       return typeConverter.databaseType.asSqlType();

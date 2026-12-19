@@ -18,15 +18,13 @@ import 'package:source_gen/source_gen.dart';
 class QueryMethodWriter implements Writer {
   final QueryMethod _queryMethod;
 
-  QueryMethodWriter(final QueryMethod queryMethod) : _queryMethod = queryMethod;
+  QueryMethodWriter(QueryMethod queryMethod) : _queryMethod = queryMethod;
 
   @override
   Method write() {
     final builder = MethodBuilder()
       ..annotations.add(overrideAnnotationExpression)
-      ..returns = refer(_queryMethod.rawReturnType.getDisplayString(
-        withNullability: true,
-      ))
+      ..returns = refer(_queryMethod.rawReturnType.getDisplayString())
       ..name = _queryMethod.name
       ..requiredParameters.addAll(_generateMethodParameters())
       ..body = Code(_generateMethodBody());
@@ -39,13 +37,11 @@ class QueryMethodWriter implements Writer {
 
   List<Parameter> _generateMethodParameters() {
     return _queryMethod.parameters.map((parameter) {
-      return Parameter((builder) => builder
-        ..name = parameter.name
-        ..type = refer(parameter.type.getDisplayString(
-          // processor disallows nullable method parameters and throws if found,
-          // still interested in nullability here to future-proof codebase
-          withNullability: true,
-        )));
+      return Parameter(
+        (builder) => builder
+          ..name = parameter.displayName
+          ..type = refer(parameter.type.getDisplayString()),
+      );
     }).toList();
   }
 
@@ -77,18 +73,21 @@ class QueryMethodWriter implements Writer {
     // because we ultimately want to give a query with numbered variables to sqflite, we have to compute them dynamically when working with lists.
     // We establish the conventions that we provide the fixed parameters first and then append the list parameters one by one.
     // parameters 1,2,... start-1 are already used by fixed (non-list) parameters.
-    final start = _queryMethod.parameters
+    final start =
+        _queryMethod.parameters
             .where((param) => !param.type.isDartCoreList)
             .length +
         1;
 
     String? lastParam;
-    for (final listParam in _queryMethod.parameters
-        .where((param) => param.type.isDartCoreList)) {
+    for (final listParam in _queryMethod.parameters.where(
+      (param) => param.type.isDartCoreList,
+    )) {
       if (lastParam == null) {
         //make start final if it is only used once, fixes a lint
-        final constInt =
-            (start == _queryMethod.parameters.length) ? 'const' : 'int';
+        final constInt = (start == _queryMethod.parameters.length)
+            ? 'const'
+            : 'int';
         code.writeln('$constInt offset = $start;');
       } else {
         code.writeln('offset += $lastParam.length;');
@@ -112,50 +111,48 @@ class QueryMethodWriter implements Writer {
       ..._queryMethod.parameters
           .where((parameter) => !parameter.type.isDartCoreList)
           .map((parameter) {
-        final type = parameter.type;
-        final displayName = parameter.displayName;
-        final typeConverter = _queryMethod.typeConverters.getClosestOrNull(
-          type,
-        );
+            final type = parameter.type;
+            final displayName = parameter.displayName;
+            final typeConverter = _queryMethod.typeConverters.getClosestOrNull(
+              type,
+            );
 
-        if (typeConverter != null) {
-          return '_${typeConverter.name.decapitalize()}.encode($displayName)';
-        } else if (type.isDartCoreBool) {
-          // query method parameters can't be null
-          return '$displayName ? 1 : 0';
-        } else if (type.isEnumType) {
-          return '$displayName.index';
-        } else if (type.isDefaultSqlType) {
-          return displayName;
-        } else {
-          throw InvalidGenerationSourceError(
-            'Parameter type is not supported for $type',
-            todo:
-                'Either use a supported type https://pinchbv.github.io/floor/entities/#supported-types or supply a type converter.',
-          );
-        }
-      }),
+            if (typeConverter != null) {
+              return '_${typeConverter.name.decapitalize()}.encode($displayName)';
+            } else if (type.isDartCoreBool) {
+              // query method parameters can't be null
+              return '$displayName ? 1 : 0';
+            } else if (type.isEnumType) {
+              return '$displayName.index';
+            } else if (type.isDefaultSqlType) {
+              return displayName;
+            } else {
+              throw InvalidGenerationSourceError(
+                'Parameter type is not supported for $type',
+                todo: 'Either use a supported type https://pinchbv.github.io/floor/entities/#supported-types or supply a type converter.',
+              );
+            }
+          }),
       ..._queryMethod.parameters
           .where((parameter) => parameter.type.isDartCoreList)
           .map((parameter) {
-        // TODO #403 what about type converters that map between e.g. string and list?
-        final DartType flatType = parameter.type.flatten();
-        final displayName = parameter.displayName;
-        final typeConverter = _queryMethod.typeConverters.getClosestOrNull(
-          flatType,
-        );
-        if (typeConverter != null) {
-          return '...$displayName.map((element) => _${typeConverter.name.decapitalize()}.encode(element))';
-        } else if (flatType.isDefaultSqlType || flatType.isEnumType) {
-          return '...$displayName';
-        } else {
-          throw InvalidGenerationSourceError(
-            'Parameter type is not supported for $flatType',
-            todo:
-                'Either use a supported type https://pinchbv.github.io/floor/entities/#supported-types or supply a type converter.',
-          );
-        }
-      })
+            // TODO #403 what about type converters that map between e.g. string and list?
+            final DartType flatType = parameter.type.flatten();
+            final displayName = parameter.displayName;
+            final typeConverter = _queryMethod.typeConverters.getClosestOrNull(
+              flatType,
+            );
+            if (typeConverter != null) {
+              return '...$displayName.map((element) => _${typeConverter.name.decapitalize()}.encode(element))';
+            } else if (flatType.isDefaultSqlType || flatType.isEnumType) {
+              return '...$displayName';
+            } else {
+              throw InvalidGenerationSourceError(
+                'Parameter type is not supported for $flatType',
+                todo: 'Either use a supported type https://pinchbv.github.io/floor/entities/#supported-types or supply a type converter.',
+              );
+            }
+          }),
     ];
   }
 
@@ -170,7 +167,8 @@ class QueryMethodWriter implements Writer {
     final originalQuery = _queryMethod.query.sql;
     for (final listParameter in _queryMethod.query.listParameters) {
       code.write(
-          originalQuery.substring(start, listParameter.position).toLiteral());
+        originalQuery.substring(start, listParameter.position).toLiteral(),
+      );
       code.write(' + _sqliteVariablesFor${listParameter.name.capitalize()} + ');
       start = listParameter.position + varlistPlaceholder.length;
     }
@@ -179,13 +177,13 @@ class QueryMethodWriter implements Writer {
     return code.toString();
   }
 
-  String _generateNoReturnQuery(final String query, final String? arguments) {
+  String _generateNoReturnQuery(String query, String? arguments) {
     final parameters = StringBuffer(query);
     if (arguments != null) parameters.write(', arguments: $arguments');
     return 'await _queryAdapter.queryNoReturn($parameters);';
   }
 
-  String _generateQuery(final String query, final String? arguments) {
+  String _generateQuery(String query, String? arguments) {
     final queryable = _queryMethod.queryable;
     final returnType = _queryMethod.flattenedReturnType;
     final converter = _queryMethod.typeConverters.getClosestOrNull(returnType);
@@ -219,7 +217,7 @@ class QueryMethodWriter implements Writer {
     return 'return _queryAdapter.query$list$stream($parameters);';
   }
 
-  String _generateDartCoreMapper(final DartType returnType) {
+  String _generateDartCoreMapper(DartType returnType) {
     final castedDatabaseValue = 'row.values.first'.cast(
       returnType,
       returnType.element,
@@ -228,7 +226,7 @@ class QueryMethodWriter implements Writer {
     return '(Map<String, Object?> row) => $castedDatabaseValue';
   }
 
-  String _generateConverterMapper(final TypeConverter typeConverter) {
+  String _generateConverterMapper(TypeConverter typeConverter) {
     final castedDatabaseValue = 'row.values.first'.cast(
       typeConverter.databaseType,
       typeConverter.fieldType.element,
@@ -237,9 +235,10 @@ class QueryMethodWriter implements Writer {
   }
 
   String _parseTableName(String query) {
-    return RegExp(r'(?<=FROM )\w+', caseSensitive: false)
-            .firstMatch(query)
-            ?.group(0) ??
+    return RegExp(
+          r'(?<=FROM )\w+',
+          caseSensitive: false,
+        ).firstMatch(query)?.group(0) ??
         'no_table_name';
   }
 }

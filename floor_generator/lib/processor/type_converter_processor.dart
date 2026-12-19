@@ -9,18 +9,17 @@ class TypeConverterProcessor extends Processor<TypeConverter> {
   final TypeConverterScope _typeConverterScope;
 
   TypeConverterProcessor(
-    final ClassElement classElement,
-    final TypeConverterScope typeConverterScope,
-  )   : _classElement = classElement,
-        _typeConverterScope = typeConverterScope;
+    ClassElement classElement,
+    TypeConverterScope typeConverterScope,
+  ) : _classElement = classElement,
+      _typeConverterScope = typeConverterScope;
 
   @override
   TypeConverter process() {
     final supertype = _classElement.supertype;
     if (supertype == null) {
       throw ProcessorError(
-        message:
-            'Only classes that inherit from TypeConverter can be used as type converters.',
+        message: 'Only classes that inherit from TypeConverter can be used as type converters.',
         todo: 'Make sure use a class that inherits from TypeConverter.',
         element: _classElement,
       );
@@ -33,8 +32,7 @@ class TypeConverterProcessor extends Processor<TypeConverter> {
       throw ProcessorError(
         message:
             'Type converters have to convert to a database-compatible type.',
-        todo:
-            'Make the class convert to either int, double, String, bool or Uint8List.',
+        todo: 'Make the class convert to either int, double, String, bool or Uint8List.',
         element: _classElement,
       );
     }

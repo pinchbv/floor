@@ -11,26 +11,23 @@ class InsertionAdapter<T> {
   final StreamController<String>? _changeListener;
 
   InsertionAdapter(
-    final DatabaseExecutor database,
-    final String entityName,
-    final Map<String, Object?> Function(T) valueMapper, [
-    final StreamController<String>? changeListener,
-  ])  : assert(entityName.isNotEmpty),
-        _database = database,
-        _entityName = entityName,
-        _valueMapper = valueMapper,
-        _changeListener = changeListener;
+    DatabaseExecutor database,
+    String entityName,
+    Map<String, Object?> Function(T) valueMapper, [
+    StreamController<String>? changeListener,
+  ]) : assert(entityName.isNotEmpty),
+       _database = database,
+       _entityName = entityName,
+       _valueMapper = valueMapper,
+       _changeListener = changeListener;
 
-  Future<void> insert(
-    final T item,
-    final OnConflictStrategy onConflictStrategy,
-  ) async {
+  Future<void> insert(T item, OnConflictStrategy onConflictStrategy) async {
     await _insert(item, onConflictStrategy);
   }
 
   Future<void> insertList(
-    final List<T> items,
-    final OnConflictStrategy onConflictStrategy,
+    List<T> items,
+    OnConflictStrategy onConflictStrategy,
   ) async {
     if (items.isEmpty) return;
     final batch = _database.batch();
@@ -45,16 +42,13 @@ class InsertionAdapter<T> {
     _changeListener?.add(_entityName);
   }
 
-  Future<int> insertAndReturnId(
-    final T item,
-    final OnConflictStrategy onConflictStrategy,
-  ) {
+  Future<int> insertAndReturnId(T item, OnConflictStrategy onConflictStrategy) {
     return _insert(item, onConflictStrategy);
   }
 
   Future<List<int>> insertListAndReturnIds(
-    final List<T> items,
-    final OnConflictStrategy onConflictStrategy,
+    List<T> items,
+    OnConflictStrategy onConflictStrategy,
   ) async {
     if (items.isEmpty) return [];
     final batch = _database.batch();
@@ -70,10 +64,7 @@ class InsertionAdapter<T> {
     return result;
   }
 
-  Future<int> _insert(
-    final T item,
-    final OnConflictStrategy onConflictStrategy,
-  ) async {
+  Future<int> _insert(T item, OnConflictStrategy onConflictStrategy) async {
     final result = await _database.insert(
       _entityName,
       _valueMapper(item),

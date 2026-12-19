@@ -10,8 +10,9 @@ class Index {
 
   String createQuery() {
     final uniqueSql = unique ? ' UNIQUE' : '';
-    final escapedColumnNames =
-        columnNames.map((columnName) => '`$columnName`').join(', ');
+    final escapedColumnNames = columnNames
+        .map((columnName) => '`$columnName`')
+        .join(', ');
 
     return 'CREATE$uniqueSql INDEX `$name`'
         ' ON `$tableName` ($escapedColumnNames)';

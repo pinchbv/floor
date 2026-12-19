@@ -5,16 +5,19 @@ import 'package:sqflite_common/sqlite_api.dart';
 abstract class MigrationAdapter {
   /// Runs the given [migrations] for migrating the database schema and data.
   static Future<void> runMigrations(
-    final Database migrationDatabase,
-    final int startVersion,
-    final int endVersion,
-    final List<Migration> migrations,
+    Database migrationDatabase,
+    int startVersion,
+    int endVersion,
+    List<Migration> migrations,
   ) async {
-    final relevantMigrations = migrations
-        .where((migration) => migration.startVersion >= startVersion)
-        .toList()
-      ..sort(
-          (first, second) => first.startVersion.compareTo(second.startVersion));
+    final relevantMigrations =
+        migrations
+            .where((migration) => migration.startVersion >= startVersion)
+            .toList()
+          ..sort(
+            (first, second) =>
+                first.startVersion.compareTo(second.startVersion),
+          );
 
     if (relevantMigrations.isEmpty ||
         relevantMigrations.last.endVersion != endVersion) {

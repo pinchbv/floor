@@ -4,9 +4,9 @@ import 'package:source_gen/source_gen.dart';
 
 /// This triggers the code generation process.
 ///
-/// Use 'flutter packages pub run build_runner build' to start code generation.
+/// Use 'dart run build_runner build' to start code generation.
 ///
-/// Use 'flutter packages pub run build_runner watch' to trigger
+/// Use 'dart run build_runner watch' to trigger
 /// code generation on changes.
-Builder floorBuilder(final BuilderOptions _) =>
+Builder floorBuilder(BuilderOptions _) =>
     SharedPartBuilder([FloorGenerator()], 'floor');

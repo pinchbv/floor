@@ -5,20 +5,20 @@ import 'package:floor_generator/value_object/entity.dart';
 
 class DeletionMethod extends ChangeMethod {
   DeletionMethod(
-    final MethodElement methodElement,
-    final String name,
-    final DartType returnType,
-    final DartType flattenedReturnType,
-    final ParameterElement parameterElement,
-    final Entity entity,
+    MethodElement methodElement,
+    String name,
+    DartType returnType,
+    DartType flattenedReturnType,
+    FormalParameterElement parameterElement,
+    Entity entity,
   ) : super(
-          methodElement,
-          name,
-          returnType,
-          flattenedReturnType,
-          parameterElement,
-          entity,
-        );
+        methodElement,
+        name,
+        returnType,
+        flattenedReturnType,
+        parameterElement,
+        entity,
+      );
 
   @override
   String toString() {

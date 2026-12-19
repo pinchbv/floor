@@ -1,4 +1,3 @@
-import 'package:build_test/build_test.dart';
 import 'package:code_builder/code_builder.dart';
 import 'package:floor_annotation/floor_annotation.dart' as annotations;
 import 'package:floor_generator/misc/type_utils.dart';
@@ -25,12 +24,15 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       @override
       Future<void> deleteAll() async {
         await _queryAdapter.queryNoReturn('DELETE FROM Person');
       }
-    '''));
+    '''),
+    );
   });
 
   test('query no return with parameter', () async {
@@ -41,12 +43,15 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       @override
       Future<void> deletePersonById(int id) async {
         await _queryAdapter.queryNoReturn('DELETE FROM Person WHERE id = ?1', arguments: [id]);
       }
-    '''));
+    '''),
+    );
   });
 
   test('query item', () async {
@@ -57,12 +62,15 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       @override
       Future<Person?> findById(int id) async {
         return _queryAdapter.query('SELECT * FROM Person WHERE id = ?1', mapper: (Map<String, Object?> row) => Person(row['id'] as int, row['name'] as String, row['weight'] as double, (row['admin'] as int) != 0, row['avatar'] as Uint8List), arguments: [id]);
       }
-    '''));
+    '''),
+    );
   });
 
   test('query return int type', () async {
@@ -73,12 +81,15 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       @override
       Future<int?> getUnique() async {
         return _queryAdapter.query('SELECT COUNT(id) FROM Person', mapper: (Map<String, Object?> row) => row.values.first as int);
       }
-    '''));
+    '''),
+    );
   });
 
   test('query return List<int> type', () async {
@@ -89,12 +100,15 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       @override
       Future<List<int>> getPeopleIdList() async {
         return _queryAdapter.queryList('SELECT id FROM Person', mapper: (Map<String, Object?> row) => row.values.first as int);
       }
-    '''));
+    '''),
+    );
   });
 
   test('query return List<int> type stream', () async {
@@ -105,12 +119,15 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       @override
       Stream<List<int>> getPeopleIdListAsStream() {
         return _queryAdapter.queryListStream('SELECT id FROM Person', mapper: (Map<String, Object?> row) => row.values.first as int, queryableName: 'Person', isView: false);
       }
-    '''));
+    '''),
+    );
   });
 
   test('query return double type', () async {
@@ -121,12 +138,15 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       @override
       Future<double?> getFirstPersonWeight() async {
         return _queryAdapter.query('SELECT weight FROM Person LIMIT 1', mapper: (Map<String, Object?> row) => row.values.first as double);
       }
-    '''));
+    '''),
+    );
   });
 
   test('query return List<double> type', () async {
@@ -137,12 +157,15 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       @override
       Future<List<double>> getPeopleWeightList() async {
         return _queryAdapter.queryList('SELECT weight FROM Person', mapper: (Map<String, Object?> row) => row.values.first as double);
       }
-    '''));
+    '''),
+    );
   });
 
   test('query return List<double> type stream', () async {
@@ -153,12 +176,15 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       @override
       Stream<List<double>> getPeopleWeightListAsStream() {
         return _queryAdapter.queryListStream('SELECT weight FROM Person', mapper: (Map<String, Object?> row) => row.values.first as double, queryableName: 'Person', isView: false);
       }
-    '''));
+    '''),
+    );
   });
 
   test('query return bool type', () async {
@@ -169,12 +195,15 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       @override
       Future<bool?> getAdminValue() async {
         return _queryAdapter.query('SELECT admin FROM Person LIMIT 1', mapper: (Map<String, Object?> row) => (row.values.first as int) != 0);
       }
-    '''));
+    '''),
+    );
   });
 
   test('query return List<bool> type', () async {
@@ -185,12 +214,15 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       @override
       Future<List<bool>> getAdminValueList() async {
         return _queryAdapter.queryList('SELECT admin FROM Person', mapper: (Map<String, Object?> row) => (row.values.first as int) != 0);
       }
-    '''));
+    '''),
+    );
   });
 
   test('query return List<bool> type stream', () async {
@@ -201,12 +233,15 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       @override
       Stream<List<bool>> getAdminValueListAsStream() {
         return _queryAdapter.queryListStream('SELECT admin FROM Person', mapper: (Map<String, Object?> row) => (row.values.first as int) != 0, queryableName: 'Person', isView: false);
       }
-    '''));
+    '''),
+    );
   });
 
   test('query return String type', () async {
@@ -217,12 +252,15 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       @override
       Future<String?> getFirstPersonName() async {
         return _queryAdapter.query('SELECT name FROM Person LIMIT 1', mapper: (Map<String, Object?> row) => row.values.first as String);
       }
-    '''));
+    '''),
+    );
   });
 
   test('query return List<String> type', () async {
@@ -233,12 +271,15 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       @override
       Future<List<String>> getPeopleNameList() async {
         return _queryAdapter.queryList('SELECT name FROM Person', mapper: (Map<String, Object?> row) => row.values.first as String);
       }
-    '''));
+    '''),
+    );
   });
 
   test('query return List<String> type stream', () async {
@@ -249,12 +290,15 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       @override
       Stream<List<String>> getPeopleNameListAsStream() {
         return _queryAdapter.queryListStream('SELECT name FROM Person', mapper: (Map<String, Object?> row) => row.values.first as String, queryableName: 'Person', isView: false);
       }
-    '''));
+    '''),
+    );
   });
 
   test('query return Uint8List type', () async {
@@ -265,12 +309,15 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       @override
       Future<Uint8List?> getFirstPersonAvatar() async {
         return _queryAdapter.query('SELECT avatar FROM Person LIMIT 1', mapper: (Map<String, Object?> row) => row.values.first as Uint8List);
       }
-    '''));
+    '''),
+    );
   });
 
   test('query return List<Uint8List> type', () async {
@@ -281,12 +328,15 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       @override
       Future<List<Uint8List>> getPeopleAvatarList() async {
         return _queryAdapter.queryList('SELECT avatar FROM Person', mapper: (Map<String, Object?> row) => row.values.first as Uint8List);
       }
-    '''));
+    '''),
+    );
   });
 
   test('query return List<Uint8List> type stream', () async {
@@ -297,12 +347,15 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       @override
       Stream<List<Uint8List>> getPeopleAvatarAsStream() {
         return _queryAdapter.queryListStream('SELECT avatar FROM Person', mapper: (Map<String, Object?> row) => row.values.first as Uint8List, queryableName: 'Person', isView: false);
       }
-    '''));
+    '''),
+    );
   });
 
   test('query return CharacterType type', () async {
@@ -313,12 +366,15 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       @override
       Future<CharacterType?> getFirstPersonCharacter() async {
         return _queryAdapter.query('SELECT someType FROM Person LIMIT 1', mapper: (Map<String, Object?> row) => CharacterType.values[row.values.first as int]);
       }
-    '''));
+    '''),
+    );
   });
 
   test('query return List<CharacterType> type', () async {
@@ -329,12 +385,15 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       @override
       Future<List<CharacterType>> getPeopleCharacterList() async {
         return _queryAdapter.queryList('SELECT someType FROM Person', mapper: (Map<String, Object?> row) => CharacterType.values[row.values.first as int]);
       }
-    '''));
+    '''),
+    );
   });
 
   test('query return List<CharacterType> type stream', () async {
@@ -345,12 +404,15 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       @override
       Stream<List<CharacterType>> getPeopleCharacterAsStream() {
         return _queryAdapter.queryListStream('SELECT someType FROM Person', mapper: (Map<String, Object?> row) => CharacterType.values[row.values.first as int], queryableName: 'Person', isView: false);
       }
-    '''));
+    '''),
+    );
   });
 
   group('type converters', () {
@@ -361,20 +423,24 @@ void main() {
         await intDartType,
         TypeConverterScope.database,
       );
-      final queryMethod = await '''
+      final queryMethod =
+          await '''
       @Query('SELECT * FROM Order WHERE id = :id')
       Future<Order?> findById(int id);
     '''
-          .asOrderQueryMethod({typeConverter});
+              .asOrderQueryMethod({typeConverter});
 
       final actual = QueryMethodWriter(queryMethod).write();
 
-      expect(actual, equalsDart(r'''
+      expect(
+        actual,
+        equalsDart(r'''
       @override
       Future<Order?> findById(int id) async {
         return _queryAdapter.query('SELECT * FROM Order WHERE id = ?1', mapper: (Map<String, Object?> row) => Order(row['id'] as int, _dateTimeConverter.decode(row['dateTime'] as int)), arguments: [id]);
       }
-    '''));
+    '''),
+      );
     });
 
     test('generates method with local method type converter', () async {
@@ -384,64 +450,78 @@ void main() {
         await intDartType,
         TypeConverterScope.database,
       );
-      final queryMethod = await '''
+      final queryMethod =
+          await '''
       @TypeConverters([DateTimeConverter])
       @Query('SELECT * FROM Order WHERE dateTime = :dateTime')
       Future<Order?> findByDateTime(DateTime dateTime);
     '''
-          .asOrderQueryMethod({typeConverter});
+              .asOrderQueryMethod({typeConverter});
 
       final actual = QueryMethodWriter(queryMethod).write();
 
-      expect(actual, equalsDart(r'''
+      expect(
+        actual,
+        equalsDart(r'''
       @override
       Future<Order?> findByDateTime(DateTime dateTime) async {
         return _queryAdapter.query('SELECT * FROM Order WHERE dateTime = ?1', mapper: (Map<String, Object?> row) => Order(row['id'] as int, _externalTypeConverter.decode(row['dateTime'] as int)), arguments: [_dateTimeConverter.encode(dateTime)]);
       }
-    '''));
+    '''),
+      );
     });
 
-    test('generates method with local method parameter type converter',
-        () async {
-      final typeConverter = TypeConverter(
-        'ExternalTypeConverter',
-        await dateTimeDartType,
-        await intDartType,
-        TypeConverterScope.database,
-      );
-      final queryMethod = await '''
+    test(
+      'generates method with local method parameter type converter',
+      () async {
+        final typeConverter = TypeConverter(
+          'ExternalTypeConverter',
+          await dateTimeDartType,
+          await intDartType,
+          TypeConverterScope.database,
+        );
+        final queryMethod =
+            await '''
       @Query('SELECT * FROM Order WHERE dateTime = :dateTime')
       Future<Order?> findByDateTime(@TypeConverters([DateTimeConverter]) DateTime dateTime);
     '''
-          .asOrderQueryMethod({typeConverter});
+                .asOrderQueryMethod({typeConverter});
 
-      final actual = QueryMethodWriter(queryMethod).write();
+        final actual = QueryMethodWriter(queryMethod).write();
 
-      expect(actual, equalsDart(r'''
+        expect(
+          actual,
+          equalsDart(r'''
       @override
       Future<Order?> findByDateTime(DateTime dateTime) async {
         return _queryAdapter.query('SELECT * FROM Order WHERE dateTime = ?1', mapper: (Map<String, Object?> row) => Order(row['id'] as int, _externalTypeConverter.decode(row['dateTime'] as int)), arguments: [_dateTimeConverter.encode(dateTime)]);
       }
-    '''));
-    });
+    '''),
+        );
+      },
+    );
 
-    test('generates method with type converter receiving list of orders',
-        () async {
-      final typeConverter = TypeConverter(
-        'DateTimeConverter',
-        await dateTimeDartType,
-        await intDartType,
-        TypeConverterScope.database,
-      );
-      final queryMethod = await '''
+    test(
+      'generates method with type converter receiving list of orders',
+      () async {
+        final typeConverter = TypeConverter(
+          'DateTimeConverter',
+          await dateTimeDartType,
+          await intDartType,
+          TypeConverterScope.database,
+        );
+        final queryMethod =
+            await '''
       @Query('SELECT * FROM Order WHERE date IN (:dates)')
       Future<List<Order>> findByDates(List<DateTime> dates);
     '''
-          .asOrderQueryMethod({typeConverter});
+                .asOrderQueryMethod({typeConverter});
 
-      final actual = QueryMethodWriter(queryMethod).write();
+        final actual = QueryMethodWriter(queryMethod).write();
 
-      expect(actual, equalsDart(r'''
+        expect(
+          actual,
+          equalsDart(r'''
       @override
       Future<List<Order>> findByDates(List<DateTime> dates) async {
         const offset = 1;
@@ -450,8 +530,10 @@ void main() {
           mapper: (Map<String, Object?> row) => Order(row['id'] as int, _dateTimeConverter.decode(row['dateTime'] as int)),
           arguments: [...dates.map((element) => _dateTimeConverter.encode(element))]);
       }
-    '''));
-    });
+    '''),
+        );
+      },
+    );
 
     test('generates method with the type converted return type', () async {
       final typeConverter = TypeConverter(
@@ -461,41 +543,46 @@ void main() {
         TypeConverterScope.database,
       );
 
-      final queryMethod = await '''
+      final queryMethod =
+          await '''
       @Query('SELECT timestamp FROM Person')
       Future<List<DateTime>> findTimestampList();
     '''
-          .asOrderQueryMethod({typeConverter});
+              .asOrderQueryMethod({typeConverter});
 
       final actual = QueryMethodWriter(queryMethod).write();
 
-      expect(actual, equalsDart(r'''
+      expect(
+        actual,
+        equalsDart(r'''
       @override
       Future<List<DateTime>> findTimestampList() async {
         return _queryAdapter.queryList('SELECT timestamp FROM Person', mapper: (Map<String, Object?> row) => _dateTimeConverter.decode(row.values.first as int));
       }
-    '''));
+    '''),
+      );
     });
   });
 
-  test(
-      'Query with multiple IN clauses, reusing and mixing with normal parameters, including converters',
-      () async {
+  test('Query with multiple IN clauses, reusing and mixing with normal parameters, including converters', () async {
     final typeConverter = TypeConverter(
       'DateTimeConverter',
       await dateTimeDartType,
       await intDartType,
       TypeConverterScope.database,
     );
-    final queryMethod = await '''
+    final queryMethod =
+        await '''
       @Query('SELECT * FROM Order WHERE id IN (:ids) AND id IN (:dateTimeList) OR foo in (:ids) AND bar = :foo OR name = :name')
       Future<List<Order>> findWithIds(List<int> ids, String name, @TypeConverters([DateTimeConverter]) List<DateTime> dateTimeList, DateTime foo);
     '''
-        .asOrderQueryMethod({typeConverter});
+            .asOrderQueryMethod({typeConverter});
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
           @override
           Future<List<Order>> findWithIds(
             List<int> ids,
@@ -527,7 +614,8 @@ void main() {
                   ...dateTimeList.map((element) => _dateTimeConverter.encode(element))
                 ]);
           }
-          '''));
+          '''),
+    );
   });
 
   test('query boolean parameter', () async {
@@ -538,7 +626,9 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
           @override
           Future<List<Person>> findWithFlag(bool flag) async {
             return _queryAdapter.queryList('SELECT * FROM Person WHERE flag = ?1',
@@ -546,7 +636,8 @@ void main() {
                     Person(row['id'] as int, row['name'] as String, row['weight'] as double, (row['admin'] as int) != 0, row['avatar'] as Uint8List),
                 arguments: [flag ? 1 : 0]);
           }
-          '''));
+          '''),
+    );
   });
 
   test('query enum parameter', () async {
@@ -557,7 +648,9 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
           @override
           Future<List<Person>> findByType(CharacterType type) async {
             return _queryAdapter.queryList(
@@ -566,7 +659,8 @@ void main() {
                     Person(row['id'] as int, row['name'] as String, row['weight'] as double, (row['admin'] as int) != 0, row['avatar'] as Uint8List),
                 arguments: [type.index]);
           }
-          '''));
+          '''),
+    );
   });
 
   test('query item multiple parameters', () async {
@@ -577,7 +671,9 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
           @override
           Future<Person?> findById(
             int id,
@@ -588,7 +684,8 @@ void main() {
                     Person(row['id'] as int, row['name'] as String, row['weight'] as double, (row['admin'] as int) != 0, row['avatar'] as Uint8List),
                 arguments: [id, name]);
           }
-          '''));
+          '''),
+    );
   });
 
   test('query item multiple mixed and reused parameters', () async {
@@ -599,7 +696,9 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
             @override
             Future<Person?> findById(
               int id,
@@ -611,7 +710,8 @@ void main() {
                   mapper: (Map<String, Object?> row) => Person(row['id'] as int, row['name'] as String, row['weight'] as double, (row['admin'] as int) != 0, row['avatar'] as Uint8List),
                   arguments: [id, name, bar]);
             }
-            '''));
+            '''),
+    );
   });
 
   test('query list', () async {
@@ -622,14 +722,17 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart('''
+    expect(
+      actual,
+      equalsDart('''
             @override
             Future<List<Person>> findAll() async {
               return _queryAdapter.queryList('SELECT * FROM Person',
                   mapper: (Map<String, Object?> row) =>
                       Person(row['id'] as int, row['name'] as String, row['weight'] as double, (row['admin'] as int) != 0, row['avatar'] as Uint8List));
             }
-            '''));
+            '''),
+    );
   });
 
   test('query item stream', () async {
@@ -640,7 +743,9 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
             @override
             Stream<Person?> findByIdAsStream(int id) {
               return _queryAdapter.queryStream('SELECT * FROM Person WHERE id = ?1',
@@ -650,7 +755,8 @@ void main() {
                   queryableName: 'Person',
                   isView: false);
             }
-    '''));
+    '''),
+    );
   });
 
   test('query list stream', () async {
@@ -661,7 +767,9 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       @override
       Stream<List<Person>> findAllAsStream() {
         return _queryAdapter.queryListStream(
@@ -669,7 +777,8 @@ void main() {
         mapper: (Map<String, Object?> row) => Person(row['id'] as int, row['name'] as String, row['weight'] as double, (row['admin'] as int) != 0, row['avatar'] as Uint8List), 
         queryableName: 'Person', isView: false);
       }
-    '''));
+    '''),
+    );
   });
 
   test('query list stream from view', () async {
@@ -680,7 +789,9 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       @override
       Stream<List<Name>> findAllAsStream() {
         return _queryAdapter.queryListStream(
@@ -688,7 +799,8 @@ void main() {
         mapper: (Map<String, Object?> row) => Name(row['name'] as String), 
         queryableName: 'Name', isView: true);
       }
-    '''));
+    '''),
+    );
   });
 
   test('Query with IN clause', () async {
@@ -699,7 +811,9 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       @override
       Future<List<Person>> findWithIds(List<int> ids) async {
         const offset = 1;
@@ -708,7 +822,8 @@ void main() {
           mapper: (Map<String, Object?> row) => Person(row['id'] as int, row['name'] as String, row['weight'] as double, (row['admin'] as int) != 0, row['avatar'] as Uint8List), 
           arguments: [...ids]);
      }
-    '''));
+    '''),
+    );
   });
 
   test('writes query with IN clause without space after IN', () async {
@@ -719,7 +834,9 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       @override
       Future<List<Person>> findWithIds(List<int> ids) async {
         const offset = 1;
@@ -728,7 +845,8 @@ void main() {
           mapper: (Map<String, Object?> row) => Person(row['id'] as int, row['name'] as String, row['weight'] as double, (row['admin'] as int) != 0, row['avatar'] as Uint8List),
           arguments: [...ids]);
       }
-    '''));
+    '''),
+    );
   });
 
   test('Query with multiple IN clauses', () async {
@@ -739,7 +857,9 @@ void main() {
 
     final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
             @override
             Future<List<Person>> findWithIds(
               List<int> ids,
@@ -761,20 +881,23 @@ void main() {
                       Person(row['id'] as int, row['name'] as String, row['weight'] as double, (row['admin'] as int) != 0, row['avatar'] as Uint8List),
                   arguments: [...ids, ...idx]);
             }
-            '''));
+            '''),
+    );
   });
 
   test(
-      'Query with multiple IN clauses, reusing and mixing with normal parameters',
-      () async {
-    final queryMethod = await _createQueryMethod('''
+    'Query with multiple IN clauses, reusing and mixing with normal parameters',
+    () async {
+      final queryMethod = await _createQueryMethod('''
       @Query('SELECT * FROM Person WHERE id IN (:ids) AND id IN (:idx) OR foo in (:ids) AND bar = :foo OR name = :name')
       Future<List<Person>> findWithIds(List<int> idx, String name, List<int> ids, int foo);
     ''');
 
-    final actual = QueryMethodWriter(queryMethod).write();
+      final actual = QueryMethodWriter(queryMethod).write();
 
-    expect(actual, equalsDart(r'''
+      expect(
+        actual,
+        equalsDart(r'''
             @override
             Future<List<Person>> findWithIds(
               List<int> idx,
@@ -800,8 +923,10 @@ void main() {
                       Person(row['id'] as int, row['name'] as String, row['weight'] as double, (row['admin'] as int) != 0, row['avatar'] as Uint8List),
                   arguments: [name, foo, ...idx, ...ids]);
             }
-            '''));
-  });
+            '''),
+      );
+    },
+  );
 
   test('query with unsupported type throws', () async {
     final queryMethod = await _createQueryMethod('''
@@ -820,8 +945,10 @@ void main() {
       void deleteByName(String name);
     ''');
 
-    expect(queryMethod,
-        throwsA(const TypeMatcher<InvalidGenerationSourceError>()));
+    expect(
+      queryMethod,
+      throwsA(const TypeMatcher<InvalidGenerationSourceError>()),
+    );
   });
 
   test('query without TypeConverter for return type throws', () async {
@@ -836,14 +963,14 @@ void main() {
   });
 }
 
-Future<QueryMethod> _createQueryMethod(final String methodSignature) async {
+Future<QueryMethod> _createQueryMethod(String methodSignature) async {
   final dao = await createDao(methodSignature);
   return dao.queryMethods.first;
 }
 
 extension on String {
   Future<QueryMethod> asOrderQueryMethod(
-    final Set<TypeConverter> typeConverters,
+    Set<TypeConverter> typeConverters,
   ) async {
     final dao = await createOrderDao(this, typeConverters);
     return dao.queryMethods.first;
@@ -851,10 +978,10 @@ extension on String {
 }
 
 Future<Dao> createOrderDao(
-  final String methodSignature,
-  final Set<TypeConverter> typeConverters,
+  String methodSignature,
+  Set<TypeConverter> typeConverters,
 ) async {
-  final library = await resolveSource('''
+  final library = await getLibraryReader('''
       library test;
       
       import 'package:floor_annotation/floor_annotation.dart';
@@ -885,22 +1012,18 @@ Future<Dao> createOrderDao(
           return DateTime.fromMillisecondsSinceEpoch(databaseValue);
         }
       }
-      ''', (resolver) async {
-    return resolver
-        .findLibraryByName('test')
-        .then((value) => ArgumentError.checkNotNull(value))
-        .then((value) => LibraryReader(value));
-  });
+      ''');
 
-  final daoClass = library.classes.firstWhere((classElement) =>
-      classElement.hasAnnotation(annotations.dao.runtimeType));
+  final daoClass = library.classes.firstWhere(
+    (classElement) => classElement.hasAnnotation(annotations.dao.runtimeType),
+  );
 
   final entities = library.classes
       .where((classElement) => classElement.hasAnnotation(annotations.Entity))
-      .map((classElement) => EntityProcessor(
-            classElement,
-            typeConverters,
-          ).process())
+      .map(
+        (classElement) =>
+            EntityProcessor(classElement, typeConverters).process(),
+      )
       .toList();
 
   return DaoProcessor(
