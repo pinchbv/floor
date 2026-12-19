@@ -1,4 +1,4 @@
-package io.vitus.example;
+package io.github.pinchbv.example;
 
 import io.flutter.embedding.android.FlutterActivity;
 
