@@ -1,9 +1,7 @@
-import 'package:build_test/build_test.dart';
 import 'package:code_builder/code_builder.dart';
 import 'package:floor_generator/processor/database_processor.dart';
 import 'package:floor_generator/value_object/database.dart';
 import 'package:floor_generator/writer/database_writer.dart';
-import 'package:source_gen/source_gen.dart';
 import 'package:test/test.dart';
 
 import '../test_utils.dart';
@@ -29,7 +27,9 @@ void main() {
 
     final actual = DatabaseWriter(database).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
     class _$TestDatabase extends TestDatabase {
         _$TestDatabase([StreamController<String>? listener]) {
           changeListener = listener ?? StreamController<String>.broadcast();
@@ -65,7 +65,8 @@ void main() {
           return sqfliteDatabaseFactory.openDatabase(path, options: databaseOptions);
         }
       } 
-      '''));
+      '''),
+    );
   });
 
   test('open database with DAO', () async {
@@ -94,7 +95,9 @@ void main() {
 
     final actual = DatabaseWriter(database).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       class _$TestDatabase extends TestDatabase {
         _$TestDatabase([StreamController<String>? listener]) {
           changeListener = listener ?? StreamController<String>.broadcast();
@@ -137,7 +140,8 @@ void main() {
           return _testDaoInstance ??= _$TestDao(database, changeListener);
         }
       }
-    '''));
+    '''),
+    );
   });
 
   test('open database for complex entity', () async {
@@ -159,7 +163,9 @@ void main() {
 
     final actual = DatabaseWriter(database).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       class _$TestDatabase extends TestDatabase {
         _$TestDatabase([StreamController<String>? listener]) {
           changeListener = listener ?? StreamController<String>.broadcast();
@@ -195,7 +201,8 @@ void main() {
           return sqfliteDatabaseFactory.openDatabase(path, options: databaseOptions);
         }
       }      
-    '''));
+    '''),
+    );
   });
 
   test('open database with view', () async {
@@ -225,7 +232,9 @@ void main() {
 
     final actual = DatabaseWriter(database).write();
 
-    expect(actual, equalsDart(r"""
+    expect(
+      actual,
+      equalsDart(r"""
       class _$TestDatabase extends TestDatabase {
         _$TestDatabase([StreamController<String>? listener]) {
          changeListener = listener ?? StreamController<String>.broadcast();
@@ -264,23 +273,19 @@ void main() {
           return sqfliteDatabaseFactory.openDatabase(path, options: databaseOptions);
         }
       }      
-    """));
+    """),
+    );
   });
 }
 
-Future<Database> _createDatabase(final String definition) async {
-  final library = await resolveSource('''
+Future<Database> _createDatabase(String definition) async {
+  final library = await getLibraryReader('''
       library test;
       
       import 'package:floor_annotation/floor_annotation.dart';
       
       $definition
-      ''', (resolver) async {
-    return resolver
-        .findLibraryByName('test')
-        .then((value) => ArgumentError.checkNotNull(value))
-        .then((value) => LibraryReader(value));
-  });
+      ''');
 
   return DatabaseProcessor(library.classes.first).process();
 }

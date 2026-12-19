@@ -12,7 +12,9 @@ void main() {
 
     final actual = FloorWriter(databaseName).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       // ignore: avoid_classes_with_only_static_members
       class $FloorFooBar {
         /// Creates a database builder for a persistent database.
@@ -26,6 +28,7 @@ void main() {
         static $FooBarBuilderContract inMemoryDatabaseBuilder() =>
             _$FooBarBuilder(null);
       }   
-    '''));
+    '''),
+    );
   });
 }

@@ -15,7 +15,8 @@ void main() {
 
       final actual = foreignKey.getDefinition();
 
-      const expected = 'FOREIGN KEY (`owner_id`)'
+      const expected =
+          'FOREIGN KEY (`owner_id`)'
           ' REFERENCES `Person` (`id`)'
           ' ON UPDATE CASCADE'
           ' ON DELETE SET NULL';
@@ -33,7 +34,8 @@ void main() {
 
       final actual = foreignKey.getDefinition();
 
-      const expected = 'FOREIGN KEY (`owner_id`, `bar`)'
+      const expected =
+          'FOREIGN KEY (`owner_id`, `bar`)'
           ' REFERENCES `Person` (`id`, `foo`)'
           ' ON UPDATE CASCADE'
           ' ON DELETE SET NULL';

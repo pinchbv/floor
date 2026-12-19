@@ -36,8 +36,9 @@ class Entity extends Queryable {
       return field.getDatabaseDefinition(autoIncrement);
     }).toList();
 
-    final foreignKeyDefinitions =
-        foreignKeys.map((foreignKey) => foreignKey.getDefinition()).toList();
+    final foreignKeyDefinitions = foreignKeys
+        .map((foreignKey) => foreignKey.getDefinition())
+        .toList();
     databaseDefinition.addAll(foreignKeyDefinitions);
 
     final primaryKeyDefinition = _createPrimaryKeyDefinition();
@@ -61,8 +62,9 @@ class Entity extends Queryable {
     if (primaryKey.autoGenerateId) {
       return null;
     } else {
-      final columns =
-          primaryKey.fields.map((field) => '`${field.columnName}`').join(', ');
+      final columns = primaryKey.fields
+          .map((field) => '`${field.columnName}`')
+          .join(', ');
       return 'PRIMARY KEY ($columns)';
     }
   }

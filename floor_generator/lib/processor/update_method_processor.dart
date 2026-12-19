@@ -1,6 +1,7 @@
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
-import 'package:floor_annotation/floor_annotation.dart' as annotations
+import 'package:floor_annotation/floor_annotation.dart'
+    as annotations
     show Update;
 import 'package:floor_generator/misc/change_method_processor_helper.dart';
 import 'package:floor_generator/misc/constants.dart';
@@ -17,17 +18,18 @@ class UpdateMethodProcessor implements Processor<UpdateMethod> {
   final ChangeMethodProcessorError _errors;
 
   UpdateMethodProcessor(
-    final MethodElement methodElement,
-    final List<Entity> entities, [
-    final ChangeMethodProcessorHelper? changeMethodProcessorHelper,
-  ])  : _methodElement = methodElement,
-        _errors = ChangeMethodProcessorError(methodElement, 'Update'),
-        _helper = changeMethodProcessorHelper ??
-            ChangeMethodProcessorHelper(methodElement, entities);
+    MethodElement methodElement,
+    List<Entity> entities, [
+    ChangeMethodProcessorHelper? changeMethodProcessorHelper,
+  ]) : _methodElement = methodElement,
+       _errors = ChangeMethodProcessorError(methodElement, 'Update'),
+       _helper =
+           changeMethodProcessorHelper ??
+           ChangeMethodProcessorHelper(methodElement, entities);
 
   @override
   UpdateMethod process() {
-    final name = _methodElement.name;
+    final name = _methodElement.displayName;
     final returnType = _methodElement.returnType;
 
     _assertMethodReturnsFuture(returnType);
@@ -43,8 +45,9 @@ class UpdateMethodProcessor implements Processor<UpdateMethod> {
     }
 
     final parameterElement = _helper.getParameterElement();
-    final flattenedParameterType =
-        _helper.getFlattenedParameterType(parameterElement);
+    final flattenedParameterType = _helper.getFlattenedParameterType(
+      parameterElement,
+    );
     final entity = _helper.getEntity(flattenedParameterType);
     final onConflict = _getOnConflictStrategy();
 
@@ -72,17 +75,17 @@ class UpdateMethodProcessor implements Processor<UpdateMethod> {
     }
   }
 
-  DartType _getFlattenedReturnType(final DartType returnType) {
+  DartType _getFlattenedReturnType(DartType returnType) {
     return _methodElement.library.typeSystem.flatten(returnType);
   }
 
-  void _assertMethodReturnsNoList(final DartType flattenedReturnType) {
+  void _assertMethodReturnsNoList(DartType flattenedReturnType) {
     if (flattenedReturnType.isDartCoreList) {
       throw _errors.shouldNotReturnList;
     }
   }
 
-  void _assertMethodReturnsFuture(final DartType returnType) {
+  void _assertMethodReturnsFuture(DartType returnType) {
     if (!returnType.isDartAsyncFuture) {
       throw _errors.doesNotReturnFuture;
     }

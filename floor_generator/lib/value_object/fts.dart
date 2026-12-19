@@ -24,10 +24,7 @@ class Fts3 extends Fts {
   final String tokenizer;
   final List<String> tokenizerArgs;
 
-  Fts3(
-    this.tokenizer,
-    this.tokenizerArgs,
-  );
+  Fts3(this.tokenizer, this.tokenizerArgs);
 
   @override
   String get usingOption => 'USING fts3';
@@ -48,10 +45,7 @@ class Fts4 extends Fts {
   final String tokenizer;
   final List<String> tokenizerArgs;
 
-  Fts4(
-    this.tokenizer,
-    this.tokenizerArgs,
-  );
+  Fts4(this.tokenizer, this.tokenizerArgs);
 
   @override
   String get usingOption => 'USING fts4';

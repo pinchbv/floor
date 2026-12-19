@@ -16,23 +16,27 @@ class DatabaseWriter implements Writer {
     return _generateDatabaseImplementation(database);
   }
 
-  Class _generateDatabaseImplementation(final Database database) {
+  Class _generateDatabaseImplementation(Database database) {
     final databaseName = database.name;
 
-    return Class((builder) => builder
-      ..name = '_\$$databaseName'
-      ..extend = refer(databaseName)
-      ..methods.add(_generateOpenMethod(database))
-      ..methods.addAll(_generateDaoGetters(database))
-      ..fields.addAll(_generateDaoInstances(database))
-      ..constructors.add(_generateConstructor()));
+    return Class(
+      (builder) => builder
+        ..name = '_\$$databaseName'
+        ..extend = refer(databaseName)
+        ..methods.add(_generateOpenMethod(database))
+        ..methods.addAll(_generateDaoGetters(database))
+        ..fields.addAll(_generateDaoInstances(database))
+        ..constructors.add(_generateConstructor()),
+    );
   }
 
   Constructor _generateConstructor() {
     return Constructor((builder) {
-      final parameter = Parameter((builder) => builder
-        ..name = 'listener'
-        ..type = refer('StreamController<String>?'));
+      final parameter = Parameter(
+        (builder) => builder
+          ..name = 'listener'
+          ..type = refer('StreamController<String>?'),
+      );
 
       builder
         ..body = const Code(
@@ -42,37 +46,45 @@ class DatabaseWriter implements Writer {
     });
   }
 
-  List<Method> _generateDaoGetters(final Database database) {
+  List<Method> _generateDaoGetters(Database database) {
     return database.daoGetters.map((daoGetter) {
       final daoGetterName = daoGetter.name;
       final daoTypeName = daoGetter.dao.classElement.displayName;
 
-      return Method((builder) => builder
-        ..annotations.add(overrideAnnotationExpression)
-        ..type = MethodType.getter
-        ..returns = refer(daoTypeName)
-        ..name = daoGetterName
-        ..body = Code(
-            'return _${daoGetterName}Instance ??= _\$$daoTypeName(database, changeListener);'));
+      return Method(
+        (builder) => builder
+          ..annotations.add(overrideAnnotationExpression)
+          ..type = MethodType.getter
+          ..returns = refer(daoTypeName)
+          ..name = daoGetterName
+          ..body = Code(
+            'return _${daoGetterName}Instance ??= _\$$daoTypeName(database, changeListener);',
+          ),
+      );
     }).toList();
   }
 
-  List<Field> _generateDaoInstances(final Database database) {
+  List<Field> _generateDaoInstances(Database database) {
     return database.daoGetters.map((daoGetter) {
       final daoGetterName = daoGetter.name;
       final daoTypeName = daoGetter.dao.classElement.displayName;
 
-      return Field((builder) => builder
-        ..type = refer('$daoTypeName?')
-        ..name = '_${daoGetterName}Instance');
+      return Field(
+        (builder) => builder
+          ..type = refer('$daoTypeName?')
+          ..name = '_${daoGetterName}Instance',
+      );
     }).toList();
   }
 
-  Method _generateOpenMethod(final Database database) {
-    final createTableStatements = _generateCreateTableSqlStatements(
-            database.entities)
-        .map((statement) => 'await database.execute(${statement.toLiteral()});')
-        .join('\n');
+  Method _generateOpenMethod(Database database) {
+    final createTableStatements =
+        _generateCreateTableSqlStatements(database.entities)
+            .map(
+              (statement) =>
+                  'await database.execute(${statement.toLiteral()});',
+            )
+            .join('\n');
     final createIndexStatements = database.entities
         .map((entity) => entity.indices.map((index) => index.createQuery()))
         .expand((statements) => statements)
@@ -83,23 +95,30 @@ class DatabaseWriter implements Writer {
         .map((statement) => 'await database.execute($statement);')
         .join('\n');
 
-    final pathParameter = Parameter((builder) => builder
-      ..name = 'path'
-      ..type = refer('String'));
-    final migrationsParameter = Parameter((builder) => builder
-      ..name = 'migrations'
-      ..type = refer('List<Migration>'));
-    final callbackParameter = Parameter((builder) => builder
-      ..name = 'callback'
-      ..type = refer('Callback?'));
+    final pathParameter = Parameter(
+      (builder) => builder
+        ..name = 'path'
+        ..type = refer('String'),
+    );
+    final migrationsParameter = Parameter(
+      (builder) => builder
+        ..name = 'migrations'
+        ..type = refer('List<Migration>'),
+    );
+    final callbackParameter = Parameter(
+      (builder) => builder
+        ..name = 'callback'
+        ..type = refer('Callback?'),
+    );
 
-    return Method((builder) => builder
-      ..name = 'open'
-      ..returns = refer('Future<sqflite.Database>')
-      ..modifier = MethodModifier.async
-      ..requiredParameters.addAll([pathParameter, migrationsParameter])
-      ..optionalParameters.add(callbackParameter)
-      ..body = Code('''
+    return Method(
+      (builder) => builder
+        ..name = 'open'
+        ..returns = refer('Future<sqflite.Database>')
+        ..modifier = MethodModifier.async
+        ..requiredParameters.addAll([pathParameter, migrationsParameter])
+        ..optionalParameters.add(callbackParameter)
+        ..body = Code('''
           final databaseOptions = sqflite.OpenDatabaseOptions(
             version: ${database.version},
             onConfigure: (database) async {
@@ -123,10 +142,11 @@ class DatabaseWriter implements Writer {
             },
           );
           return sqfliteDatabaseFactory.openDatabase(path, options: databaseOptions);
-          '''));
+          '''),
+    );
   }
 
-  List<String> _generateCreateTableSqlStatements(final List<Entity> entities) {
+  List<String> _generateCreateTableSqlStatements(List<Entity> entities) {
     return entities.map((entity) => entity.getCreateTableStatement()).toList();
   }
 }

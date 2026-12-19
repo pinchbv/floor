@@ -1,7 +1,7 @@
 import 'package:example/database.dart';
 import 'package:example/main.dart';
 import 'package:example/task_dao.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -13,11 +13,12 @@ void main() {
     taskDao = database.taskDao;
   });
 
-  tearDown(() async {
-    await database.close();
-  });
-
   testWidgets('Tapping save stores task in database', (tester) async {
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.runAsync(database.close);
+    });
+
     await tester.runAsync(() async {
       await tester.pumpWidget(FloorApp(taskDao));
       final textFieldFinder = find.byType(TextField);
@@ -32,6 +33,11 @@ void main() {
   });
 
   testWidgets('Tapping save clears text input field', (tester) async {
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.runAsync(database.close);
+    });
+
     await tester.runAsync(() async {
       await tester.pumpWidget(FloorApp(taskDao));
       final textFieldFinder = find.byType(TextField);
@@ -48,6 +54,11 @@ void main() {
   });
 
   testWidgets('Tapping save makes task appear in tasks list', (tester) async {
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.runAsync(database.close);
+    });
+
     await tester.runAsync(() async {
       await tester.pumpWidget(FloorApp(taskDao));
       final textFieldFinder = find.byType(TextField);

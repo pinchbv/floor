@@ -6,10 +6,7 @@ import 'package:sqflite_common/sqlite_api.dart';
 class Callback {
   /// Fired when the [database] has been just created with [version].
   /// All actions are run within a single transaction.
-  final FutureOr<void> Function(
-    Database database,
-    int version,
-  )? onCreate;
+  final FutureOr<void> Function(Database database, int version)? onCreate;
 
   /// Fired when the [database] has successfully been opened.
   final FutureOr<void> Function(Database database)? onOpen;
@@ -23,9 +20,14 @@ class Callback {
     Database database,
     int startVersion,
     int endVersion,
-  )? onUpgrade;
+  )?
+  onUpgrade;
 
   /// Constructor.
-  const Callback(
-      {this.onConfigure, this.onCreate, this.onOpen, this.onUpgrade});
+  const Callback({
+    this.onConfigure,
+    this.onCreate,
+    this.onOpen,
+    this.onUpgrade,
+  });
 }

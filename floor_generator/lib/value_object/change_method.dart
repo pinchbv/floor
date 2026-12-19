@@ -8,7 +8,7 @@ class ChangeMethod {
   final String name;
   final DartType returnType;
   final DartType flattenedReturnType;
-  final ParameterElement parameterElement;
+  final FormalParameterElement parameterElement;
   final Entity entity;
 
   ChangeMethod(

@@ -7,21 +7,21 @@ class InsertionMethod extends ChangeMethod {
   final String onConflict;
 
   InsertionMethod(
-    final MethodElement methodElement,
-    final String name,
-    final DartType returnType,
-    final DartType flattenedReturnType,
-    final ParameterElement parameterElement,
-    final Entity entity,
+    MethodElement methodElement,
+    String name,
+    DartType returnType,
+    DartType flattenedReturnType,
+    FormalParameterElement parameterElement,
+    Entity entity,
     this.onConflict,
   ) : super(
-          methodElement,
-          name,
-          returnType,
-          flattenedReturnType,
-          parameterElement,
-          entity,
-        );
+        methodElement,
+        name,
+        returnType,
+        flattenedReturnType,
+        parameterElement,
+        entity,
+      );
 
   @override
   bool operator ==(Object other) =>

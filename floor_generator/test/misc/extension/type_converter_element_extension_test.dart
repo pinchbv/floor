@@ -8,7 +8,8 @@ void main() {
   group('getTypeConverters', () {
     test('gets type converters from annotation with supplied scope', () async {
       const typeConverterScope = TypeConverterScope.database;
-      final element = await '''
+      final element =
+          await '''
         @TypeConverters([DateTimeConverter])
         abstract class Foo {}
         
@@ -24,7 +25,7 @@ void main() {
           }
         }
       '''
-          .asClassElement();
+              .asClassElement();
 
       final actual = element.getTypeConverters(typeConverterScope);
 
@@ -39,11 +40,12 @@ void main() {
 
     test('throws error when null in annotation', () async {
       const typeConverterScope = TypeConverterScope.database;
-      final element = await '''
+      final element =
+          await '''
         @TypeConverters(null)
         abstract class Foo {}
       '''
-          .asClassElement();
+              .asClassElement();
 
       final actual = () => element.getTypeConverters(typeConverterScope);
 
@@ -52,29 +54,33 @@ void main() {
 
     test('throws error when empty list in annotation', () async {
       const typeConverterScope = TypeConverterScope.database;
-      final element = await '''
+      final element =
+          await '''
         @TypeConverters([])
         abstract class Foo {}
       '''
-          .asClassElement();
+              .asClassElement();
 
       final actual = () => element.getTypeConverters(typeConverterScope);
 
       expect(actual, throwsProcessorError());
     });
 
-    test('throws error when element in annotation is not TypeConverter',
-        () async {
-      const typeConverterScope = TypeConverterScope.database;
-      final element = await '''
+    test(
+      'throws error when element in annotation is not TypeConverter',
+      () async {
+        const typeConverterScope = TypeConverterScope.database;
+        final element =
+            await '''
         @TypeConverters([String])
         abstract class Foo {}
       '''
-          .asClassElement();
+                .asClassElement();
 
-      final actual = () => element.getTypeConverters(typeConverterScope);
+        final actual = () => element.getTypeConverters(typeConverterScope);
 
-      expect(actual, throwsProcessorError());
-    });
+        expect(actual, throwsProcessorError());
+      },
+    );
   });
 }

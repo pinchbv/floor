@@ -18,8 +18,8 @@ class Migration {
   /// [migrate] will be called by the database and performs the actual
   /// migration.
   Migration(this.startVersion, this.endVersion, this.migrate)
-      : assert(startVersion > 0),
-        assert(startVersion < endVersion);
+    : assert(startVersion > 0),
+      assert(startVersion < endVersion);
 
   @override
   bool operator ==(Object other) =>

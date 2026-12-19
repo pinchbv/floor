@@ -29,11 +29,7 @@ void main() {
         .map((fieldElement) => FieldProcessor(fieldElement, null).process())
         .toList();
     const constructor = "Person(row['id'] as int, row['name'] as String)";
-    final expected = TestQueryable(
-      classElement,
-      fields,
-      constructor,
-    );
+    final expected = TestQueryable(classElement, fields, constructor);
     expect(actual, equals(expected));
   });
 
@@ -58,16 +54,14 @@ void main() {
       final actual = TestProcessor(classElement, {typeConverter}).process();
 
       final idField = FieldProcessor(classElement.fields[0], null).process();
-      final dateTimeField =
-          FieldProcessor(classElement.fields[1], typeConverter).process();
+      final dateTimeField = FieldProcessor(
+        classElement.fields[1],
+        typeConverter,
+      ).process();
       final fields = [idField, dateTimeField];
       const constructor =
           "Order(row['id'] as int, _typeConverter.decode(row['dateTime'] as int))";
-      final expected = TestQueryable(
-        classElement,
-        fields,
-        constructor,
-      );
+      final expected = TestQueryable(classElement, fields, constructor);
       expect(actual, equals(expected));
     });
 
@@ -104,21 +98,18 @@ void main() {
         TypeConverterScope.queryable,
       );
       final idField = FieldProcessor(classElement.fields[0], null).process();
-      final dateTimeField =
-          FieldProcessor(classElement.fields[1], typeConverter).process();
+      final dateTimeField = FieldProcessor(
+        classElement.fields[1],
+        typeConverter,
+      ).process();
       final fields = [idField, dateTimeField];
       const constructor =
           "Order(row['id'] as int, _dateTimeConverter.decode(row['dateTime'] as int))";
-      final expected = TestQueryable(
-        classElement,
-        fields,
-        constructor,
-      );
+      final expected = TestQueryable(classElement, fields, constructor);
       expect(actual, equals(expected));
     });
 
-    test('process queryable and prefer local type converter over external',
-        () async {
+    test('process queryable and prefer local type converter over external', () async {
       final externalTypeConverter = TypeConverter(
         'ExternalConverter',
         await dateTimeDartType,
@@ -148,8 +139,9 @@ void main() {
       }
     ''');
 
-      final actual =
-          TestProcessor(classElement, {externalTypeConverter}).process();
+      final actual = TestProcessor(classElement, {
+        externalTypeConverter,
+      }).process();
 
       final typeConverter = TypeConverter(
         'DateTimeConverter',
@@ -158,16 +150,14 @@ void main() {
         TypeConverterScope.queryable,
       );
       final idField = FieldProcessor(classElement.fields[0], null).process();
-      final dateTimeField =
-          FieldProcessor(classElement.fields[1], typeConverter).process();
+      final dateTimeField = FieldProcessor(
+        classElement.fields[1],
+        typeConverter,
+      ).process();
       final fields = [idField, dateTimeField];
       const constructor =
           "Order(row['id'] as int, _dateTimeConverter.decode(row['dateTime'] as int))";
-      final expected = TestQueryable(
-        classElement,
-        fields,
-        constructor,
-      );
+      final expected = TestQueryable(classElement, fields, constructor);
       expect(actual, equals(expected));
     });
   });
@@ -471,7 +461,8 @@ void main() {
 
       final actual = TestProcessor(classElement).process().constructor;
 
-      const expected = 'Person('
+      const expected =
+          'Person('
           "row['id'] as int, "
           "row['name'] as String, "
           "bar: CharacterType.values[row['bar'] as int], "
@@ -565,7 +556,8 @@ void main() {
 
         final actual = TestProcessor(classElement).process().constructor;
 
-        const expected = 'Person('
+        const expected =
+            'Person('
             "row['id'] as int?, "
             "row['doubleId'] as double?, "
             "row['name'] as String?, "
@@ -600,7 +592,8 @@ void main() {
 
         final actual = TestProcessor(classElement).process().constructor;
 
-        const expected = 'Person('
+        const expected =
+            'Person('
             "row['id'] as int, "
             "row['doubleId'] as double, "
             "row['name'] as String, "
@@ -686,18 +679,12 @@ class TestQueryable extends Queryable {
 }
 
 class TestProcessor extends QueryableProcessor<TestQueryable> {
-  TestProcessor(
-    ClassElement classElement, [
-    Set<TypeConverter>? typeConverters,
-  ]) : super(classElement, typeConverters ?? {});
+  TestProcessor(ClassElement classElement, [Set<TypeConverter>? typeConverters])
+    : super(classElement, typeConverters ?? {});
 
   @override
   TestQueryable process() {
     final fields = getFields();
-    return TestQueryable(
-      classElement,
-      fields,
-      getConstructor(fields),
-    );
+    return TestQueryable(classElement, fields, getConstructor(fields));
   }
 }

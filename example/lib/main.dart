@@ -1,7 +1,7 @@
 import 'package:example/database.dart';
 import 'package:example/task.dart';
 import 'package:example/task_dao.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,10 +24,7 @@ class FloorApp extends StatelessWidget {
     return MaterialApp(
       title: 'Floor Demo',
       theme: ThemeData(primarySwatch: Colors.blueGrey),
-      home: TasksWidget(
-        title: 'Floor Demo',
-        dao: dao,
-      ),
+      home: TasksWidget(title: 'Floor Demo', dao: dao),
     );
   }
 }
@@ -36,11 +33,7 @@ class TasksWidget extends StatefulWidget {
   final String title;
   final TaskDao dao;
 
-  const TasksWidget({
-    super.key,
-    required this.title,
-    required this.dao,
-  });
+  const TasksWidget({super.key, required this.title, required this.dao});
 
   @override
   State<StatefulWidget> createState() => TasksWidgetState();
@@ -58,8 +51,9 @@ class TasksWidgetState extends State<TasksWidget> {
         leading: Align(
           alignment: Alignment.center,
           child: StreamBuilder(
-              stream: widget.dao.findUniqueMessagesCountAsStream(),
-              builder: (_, snapshot) => Text('count: ${snapshot.data ?? 0}')),
+            stream: widget.dao.findUniqueMessagesCountAsStream(),
+            builder: (_, snapshot) => Text('count: ${snapshot.data ?? 0}'),
+          ),
         ),
         actions: <Widget>[
           PopupMenuButton<int>(
@@ -70,9 +64,7 @@ class TasksWidgetState extends State<TasksWidget> {
                 (index) {
                   return PopupMenuItem<int>(
                     value: index,
-                    child: Text(
-                      index == 0 ? 'All' : _getMenuType(index).title,
-                    ),
+                    child: Text(index == 0 ? 'All' : _getMenuType(index).title),
                   );
                 },
               );
@@ -82,16 +74,13 @@ class TasksWidgetState extends State<TasksWidget> {
                 _selectedType = index == 0 ? null : _getMenuType(index);
               });
             },
-          )
+          ),
         ],
       ),
       body: SafeArea(
         child: Column(
           children: <Widget>[
-            TasksListView(
-              dao: widget.dao,
-              selectedType: _selectedType,
-            ),
+            TasksListView(dao: widget.dao, selectedType: _selectedType),
             TasksTextField(dao: widget.dao),
           ],
         ),
@@ -127,10 +116,7 @@ class TasksListView extends StatelessWidget {
           return ListView.builder(
             itemCount: tasks.length,
             itemBuilder: (_, index) {
-              return TaskListCell(
-                task: tasks[index],
-                dao: dao,
-              );
+              return TaskListCell(task: tasks[index], dao: dao);
             },
           );
         },
@@ -143,11 +129,7 @@ class TaskListCell extends StatelessWidget {
   final Task task;
   final TaskDao dao;
 
-  const TaskListCell({
-    super.key,
-    required this.task,
-    required this.dao,
-  });
+  const TaskListCell({super.key, required this.task, required this.dao});
 
   @override
   Widget build(BuildContext context) {
@@ -158,10 +140,7 @@ class TaskListCell extends StatelessWidget {
         color: Colors.green,
         child: const Align(
           alignment: Alignment.centerLeft,
-          child: Text(
-            'Change status',
-            style: TextStyle(color: Colors.white),
-          ),
+          child: Text('Change status', style: TextStyle(color: Colors.white)),
         ),
       ),
       secondaryBackground: Container(
@@ -169,10 +148,7 @@ class TaskListCell extends StatelessWidget {
         color: Colors.red,
         child: const Align(
           alignment: Alignment.centerRight,
-          child: Text(
-            'Delete',
-            style: TextStyle(color: Colors.white),
-          ),
+          child: Text('Delete', style: TextStyle(color: Colors.white)),
         ),
       ),
       direction: DismissDirection.horizontal,
@@ -192,8 +168,9 @@ class TaskListCell extends StatelessWidget {
             final tasksLength = TaskStatus.values.length;
             final nextIndex =
                 (tasksLength + task.statusIndex + 1) % tasksLength;
-            final taskCopy =
-                task.copyWith(status: TaskStatus.values[nextIndex]);
+            final taskCopy = task.copyWith(
+              status: TaskStatus.values[nextIndex],
+            );
             await dao.updateTask(taskCopy);
             statusMessage = 'Updated task status by: ${taskCopy.statusTitle}';
             break;
@@ -218,10 +195,8 @@ class TasksTextField extends StatelessWidget {
   final TextEditingController _textEditingController;
   final TaskDao dao;
 
-  TasksTextField({
-    super.key,
-    required this.dao,
-  }) : _textEditingController = TextEditingController();
+  TasksTextField({super.key, required this.dao})
+    : _textEditingController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {

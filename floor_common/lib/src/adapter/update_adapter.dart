@@ -13,53 +13,47 @@ class UpdateAdapter<T> {
   final StreamController<String>? _changeListener;
 
   UpdateAdapter(
-    final DatabaseExecutor database,
-    final String entityName,
-    final List<String> primaryKeyColumnName,
-    final Map<String, Object?> Function(T) valueMapper, [
-    final StreamController<String>? changeListener,
-  ])  : assert(entityName.isNotEmpty),
-        assert(primaryKeyColumnName.isNotEmpty),
-        _database = database,
-        _entityName = entityName,
-        _valueMapper = valueMapper,
-        _primaryKeyColumnName = primaryKeyColumnName,
-        _changeListener = changeListener;
+    DatabaseExecutor database,
+    String entityName,
+    List<String> primaryKeyColumnName,
+    Map<String, Object?> Function(T) valueMapper, [
+    StreamController<String>? changeListener,
+  ]) : assert(entityName.isNotEmpty),
+       assert(primaryKeyColumnName.isNotEmpty),
+       _database = database,
+       _entityName = entityName,
+       _valueMapper = valueMapper,
+       _primaryKeyColumnName = primaryKeyColumnName,
+       _changeListener = changeListener;
 
-  Future<void> update(
-    final T item,
-    final OnConflictStrategy onConflictStrategy,
-  ) async {
+  Future<void> update(T item, OnConflictStrategy onConflictStrategy) async {
     await _update(item, onConflictStrategy);
   }
 
   Future<void> updateList(
-    final List<T> items,
-    final OnConflictStrategy onConflictStrategy,
+    List<T> items,
+    OnConflictStrategy onConflictStrategy,
   ) async {
     if (items.isEmpty) return;
     await _updateList(items, onConflictStrategy);
   }
 
   Future<int> updateAndReturnChangedRows(
-    final T item,
-    final OnConflictStrategy onConflictStrategy,
+    T item,
+    OnConflictStrategy onConflictStrategy,
   ) {
     return _update(item, onConflictStrategy);
   }
 
   Future<int> updateListAndReturnChangedRows(
-    final List<T> items,
-    final OnConflictStrategy onConflictStrategy,
+    List<T> items,
+    OnConflictStrategy onConflictStrategy,
   ) async {
     if (items.isEmpty) return 0;
     return _updateList(items, onConflictStrategy);
   }
 
-  Future<int> _update(
-    final T item,
-    final OnConflictStrategy onConflictStrategy,
-  ) async {
+  Future<int> _update(T item, OnConflictStrategy onConflictStrategy) async {
     final values = _valueMapper(item);
 
     final result = await _database.update(
@@ -77,8 +71,8 @@ class UpdateAdapter<T> {
   }
 
   Future<int> _updateList(
-    final List<T> items,
-    final OnConflictStrategy onConflictStrategy,
+    List<T> items,
+    OnConflictStrategy onConflictStrategy,
   ) async {
     final batch = _database.batch();
     for (final item in items) {

@@ -1,6 +1,7 @@
 import 'package:example/task.dart';
 import 'package:floor/floor.dart';
 
+// ignore: experimental_member_use
 class DateTimeConverter extends TypeConverter<DateTime, int> {
   @override
   DateTime decode(int databaseValue) {
@@ -13,6 +14,7 @@ class DateTimeConverter extends TypeConverter<DateTime, int> {
   }
 }
 
+// ignore: experimental_member_use
 class TaskTypeConverter extends TypeConverter<TaskType?, String?> {
   @override
   TaskType? decode(String? databaseValue) {

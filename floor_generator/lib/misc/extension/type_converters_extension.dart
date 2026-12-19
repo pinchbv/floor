@@ -14,9 +14,9 @@ extension TypeConvertersExtension on Iterable<TypeConverter> {
   /// Returns the [TypeConverter] in the closest [TypeConverterScope] for
   /// [dartType] or null
   TypeConverter? getClosestOrNull(DartType dartType) {
-    return sortedByDescending((typeConverter) => typeConverter.scope.index)
-        .firstWhereOrNull(
-            (typeConverter) => typeConverter.fieldType == dartType);
+    return sortedByDescending(
+      (typeConverter) => typeConverter.scope.index,
+    ).firstWhereOrNull((typeConverter) => typeConverter.fieldType == dartType);
   }
 
   /// Returns the [TypeConverter] in the closest [TypeConverterScope] for

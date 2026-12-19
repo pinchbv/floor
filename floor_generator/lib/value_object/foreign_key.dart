@@ -18,10 +18,12 @@ class ForeignKey {
   );
 
   String getDefinition() {
-    final escapedChildColumns =
-        childColumns.map((column) => '`$column`').join(', ');
-    final escapedParentColumns =
-        parentColumns.map((column) => '`$column`').join(', ');
+    final escapedChildColumns = childColumns
+        .map((column) => '`$column`')
+        .join(', ');
+    final escapedParentColumns = parentColumns
+        .map((column) => '`$column`')
+        .join(', ');
 
     return 'FOREIGN KEY ($escapedChildColumns)'
         ' REFERENCES `$parentName` ($escapedParentColumns)'

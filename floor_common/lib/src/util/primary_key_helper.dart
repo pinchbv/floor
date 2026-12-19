@@ -1,15 +1,15 @@
-// ignore: avoid_classes_with_only_static_members
 /// Utility functions for primary key actions
+// ignore: avoid_classes_with_only_static_members
 class PrimaryKeyHelper {
   /// Creates the WHERE clause in order to select the rows to be changed
-  static String getWhereClause(final List<String> groupPrimaryKey) {
+  static String getWhereClause(List<String> groupPrimaryKey) {
     return groupPrimaryKey.map((columnName) => '$columnName = ?').join(' AND ');
   }
 
   /// Obtains the primary key values
   static List<Object> getPrimaryKeyValues(
-    final List<String> primaryKeys,
-    final Map<String, Object?> values,
+    List<String> primaryKeys,
+    Map<String, Object?> values,
   ) {
     return primaryKeys.mapNotNull((key) => values[key]).toList();
   }

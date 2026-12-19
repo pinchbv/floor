@@ -50,7 +50,8 @@ void main() {
 
       final actual = entity.getCreateTableStatement();
 
-      final expected = 'CREATE TABLE IF NOT EXISTS `${entity.name}` '
+      final expected =
+          'CREATE TABLE IF NOT EXISTS `${entity.name}` '
           '(`${field.columnName}` ${field.sqlType} PRIMARY KEY AUTOINCREMENT NOT NULL, '
           '`${nullableField.columnName}` ${nullableField.sqlType}'
           ')';
@@ -74,7 +75,8 @@ void main() {
 
       final actual = entity.getCreateTableStatement();
 
-      final expected = 'CREATE TABLE IF NOT EXISTS `${entity.name}` '
+      final expected =
+          'CREATE TABLE IF NOT EXISTS `${entity.name}` '
           '(`${field.columnName}` ${field.sqlType} NOT NULL, '
           '`${nullableField.columnName}` ${nullableField.sqlType}, '
           'PRIMARY KEY (`${field.columnName}`)'
@@ -99,7 +101,8 @@ void main() {
 
       final actual = entity.getCreateTableStatement();
 
-      final expected = 'CREATE TABLE IF NOT EXISTS `${entity.name}` '
+      final expected =
+          'CREATE TABLE IF NOT EXISTS `${entity.name}` '
           '(`${field.columnName}` ${field.sqlType} NOT NULL, '
           '`${nullableField.columnName}` ${nullableField.sqlType}, '
           'PRIMARY KEY (`${field.columnName}`, `${nullableField.columnName}`)'
@@ -133,7 +136,8 @@ void main() {
 
       final actual = entity.getCreateTableStatement();
 
-      final expected = 'CREATE TABLE IF NOT EXISTS `${entity.name}` '
+      final expected =
+          'CREATE TABLE IF NOT EXISTS `${entity.name}` '
           '(`${nullableField.columnName}` ${nullableField.sqlType} PRIMARY KEY AUTOINCREMENT, '
           'FOREIGN KEY (`${foreignKey.childColumns[0]}`) '
           'REFERENCES `${foreignKey.parentName}` '
@@ -147,10 +151,7 @@ void main() {
 
   group('Fts key', () {
     test('Create table statement with fts key', () {
-      final fts = Fts4(
-        'porter',
-        [],
-      );
+      final fts = Fts4('porter', []);
       final primaryKey = PrimaryKey([], true);
       final entity = Entity(
         fakeClassElement,
@@ -167,7 +168,8 @@ void main() {
 
       final actual = entity.getCreateTableStatement();
 
-      final expected = 'CREATE VIRTUAL TABLE IF NOT EXISTS `${entity.name}` '
+      final expected =
+          'CREATE VIRTUAL TABLE IF NOT EXISTS `${entity.name}` '
           'USING fts4'
           '(`${nullableField.columnName}` ${nullableField.sqlType}, '
           'tokenize=porter '
@@ -193,7 +195,8 @@ void main() {
 
     final actual = entity.getCreateTableStatement();
 
-    final expected = 'CREATE TABLE IF NOT EXISTS `${entity.name}` '
+    final expected =
+        'CREATE TABLE IF NOT EXISTS `${entity.name}` '
         '(`${field.columnName}` ${field.sqlType} NOT NULL, '
         '`${nullableField.columnName}` ${nullableField.sqlType}, '
         'PRIMARY KEY (`${field.columnName}`)'

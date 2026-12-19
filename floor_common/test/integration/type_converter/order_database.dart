@@ -11,6 +11,7 @@ import 'type_converter.dart';
 part 'order_database.g.dart';
 
 @Database(version: 1, entities: [Order])
+// ignore: experimental_member_use
 @TypeConverters([DateTimeConverter])
 abstract class OrderDatabase extends FloorDatabase {
   OrderDao get orderDao;

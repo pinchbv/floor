@@ -10,8 +10,11 @@ void main() {
   test('Writes type converter field', () {
     final actual = TypeConverterFieldWriter('FooTypeConverter').write();
 
-    expect(actual, equalsDart('''
+    expect(
+      actual,
+      equalsDart('''
       final _fooTypeConverter = FooTypeConverter();
-    '''));
+    '''),
+    );
   });
 }

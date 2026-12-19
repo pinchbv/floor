@@ -20,6 +20,9 @@ dev_dependencies:
   build_runner: ^2.1.2
 ```
 
+For the Flutter 3.50 development checkout, use the local Floor packages and
+`build_runner: ^2.16.2` as shown in `example/pubspec.yaml`.
+
 ## 2. Create an Entity
 
 It will represent a database table as well as the scaffold of your business object.
@@ -104,8 +107,8 @@ abstract class AppDatabase extends FloorDatabase {
 
 ## 5. Run the Code Generator
 
-Run the generator with `flutter packages pub run build_runner build`.
-To automatically run it, whenever a file changes, use `flutter packages pub run build_runner watch`.
+Run the generator with `dart run build_runner build`.
+To automatically run it, whenever a file changes, use `dart run build_runner watch`.
 
 ## 6. Use the Generated Code
 

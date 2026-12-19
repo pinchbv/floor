@@ -12,7 +12,9 @@ void main() {
 
     final actual = DatabaseBuilderWriter(databaseName).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       class _$FooBarBuilder implements $FooBarBuilderContract {
         _$FooBarBuilder(this.name);
       
@@ -48,6 +50,7 @@ void main() {
           return database;
         }
       }      
-    '''));
+    '''),
+    );
   });
 }

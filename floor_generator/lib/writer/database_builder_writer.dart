@@ -5,8 +5,7 @@ import 'package:floor_generator/writer/writer.dart';
 class DatabaseBuilderWriter extends Writer {
   final String _databaseName;
 
-  DatabaseBuilderWriter(final String databaseName)
-      : _databaseName = databaseName;
+  DatabaseBuilderWriter(String databaseName) : _databaseName = databaseName;
 
   @override
   Class write() {
@@ -15,56 +14,81 @@ class DatabaseBuilderWriter extends Writer {
       '\$${_databaseName}BuilderContract',
     );
 
-    final nameField = Field((builder) => builder
-      ..name = 'name'
-      ..type = refer('String?')
-      ..modifier = FieldModifier.final$);
+    final nameField = Field(
+      (builder) => builder
+        ..name = 'name'
+        ..type = refer('String?')
+        ..modifier = FieldModifier.final$,
+    );
 
-    final migrationsField = Field((builder) => builder
-      ..name = '_migrations'
-      ..type = refer('List<Migration>')
-      ..modifier = FieldModifier.final$
-      ..assignment = const Code('[]'));
+    final migrationsField = Field(
+      (builder) => builder
+        ..name = '_migrations'
+        ..type = refer('List<Migration>')
+        ..modifier = FieldModifier.final$
+        ..assignment = const Code('[]'),
+    );
 
-    final callbackField = Field((builder) => builder
-      ..name = '_callback'
-      ..type = refer('Callback?'));
+    final callbackField = Field(
+      (builder) => builder
+        ..name = '_callback'
+        ..type = refer('Callback?'),
+    );
 
-    final constructor = Constructor((builder) => builder
-      ..requiredParameters.add(Parameter((builder) => builder
-        ..toThis = true
-        ..name = 'name')));
+    final constructor = Constructor(
+      (builder) => builder
+        ..requiredParameters.add(
+          Parameter(
+            (builder) => builder
+              ..toThis = true
+              ..name = 'name',
+          ),
+        ),
+    );
 
-    final addMigrationsMethod = Method((builder) => builder
-      ..annotations.add(overrideAnnotationExpression)
-      ..name = 'addMigrations'
-      ..returns = databaseBuilderContractRefer
-      ..body = const Code('''
+    final addMigrationsMethod = Method(
+      (builder) => builder
+        ..annotations.add(overrideAnnotationExpression)
+        ..name = 'addMigrations'
+        ..returns = databaseBuilderContractRefer
+        ..body = const Code('''
         _migrations.addAll(migrations);
         return this;
       ''')
-      ..requiredParameters.add(Parameter((builder) => builder
-        ..name = 'migrations'
-        ..type = refer('List<Migration>'))));
+        ..requiredParameters.add(
+          Parameter(
+            (builder) => builder
+              ..name = 'migrations'
+              ..type = refer('List<Migration>'),
+          ),
+        ),
+    );
 
-    final addCallbackMethod = Method((builder) => builder
-      ..annotations.add(overrideAnnotationExpression)
-      ..name = 'addCallback'
-      ..returns = databaseBuilderContractRefer
-      ..body = const Code('''
+    final addCallbackMethod = Method(
+      (builder) => builder
+        ..annotations.add(overrideAnnotationExpression)
+        ..name = 'addCallback'
+        ..returns = databaseBuilderContractRefer
+        ..body = const Code('''
         _callback = callback;
         return this;
       ''')
-      ..requiredParameters.add(Parameter((builder) => builder
-        ..name = 'callback'
-        ..type = refer('Callback'))));
+        ..requiredParameters.add(
+          Parameter(
+            (builder) => builder
+              ..name = 'callback'
+              ..type = refer('Callback'),
+          ),
+        ),
+    );
 
-    final buildMethod = Method((builder) => builder
-      ..annotations.add(overrideAnnotationExpression)
-      ..returns = refer('Future<$_databaseName>')
-      ..name = 'build'
-      ..modifier = MethodModifier.async
-      ..body = Code('''
+    final buildMethod = Method(
+      (builder) => builder
+        ..annotations.add(overrideAnnotationExpression)
+        ..returns = refer('Future<$_databaseName>')
+        ..name = 'build'
+        ..modifier = MethodModifier.async
+        ..body = Code('''
         final path = name != null
           ? await sqfliteDatabaseFactory.getDatabasePath(name!)
           : ':memory:';
@@ -75,23 +99,16 @@ class DatabaseBuilderWriter extends Writer {
           _callback,
         );
         return database;
-      '''));
+      '''),
+    );
 
-    return Class((builder) => builder
-      ..name = databaseBuilderName
-      ..implements.addAll([
-        databaseBuilderContractRefer,
-      ])
-      ..fields.addAll([
-        nameField,
-        migrationsField,
-        callbackField,
-      ])
-      ..constructors.add(constructor)
-      ..methods.addAll([
-        addMigrationsMethod,
-        addCallbackMethod,
-        buildMethod,
-      ]));
+    return Class(
+      (builder) => builder
+        ..name = databaseBuilderName
+        ..implements.addAll([databaseBuilderContractRefer])
+        ..fields.addAll([nameField, migrationsField, callbackField])
+        ..constructors.add(constructor)
+        ..methods.addAll([addMigrationsMethod, addCallbackMethod, buildMethod]),
+    );
   }
 }

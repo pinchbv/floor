@@ -17,12 +17,15 @@ void main() {
 
       final actual = UpdateMethodWriter(updateMethod).write();
 
-      expect(actual, equalsDart(r'''
+      expect(
+        actual,
+        equalsDart(r'''
         @override
         Future<void> updatePerson(Person person) async {
           await _personUpdateAdapter.update(person, OnConflictStrategy.abort);
         }
-      '''));
+      '''),
+      );
     });
 
     test('update multiple persons', () async {
@@ -33,12 +36,15 @@ void main() {
 
       final actual = UpdateMethodWriter(updateMethod).write();
 
-      expect(actual, equalsDart(r'''
+      expect(
+        actual,
+        equalsDart(r'''
         @override
         Future<void> updatePersons(List<Person> persons) async {
           await _personUpdateAdapter.updateList(persons, OnConflictStrategy.abort);
         }
-      '''));
+      '''),
+      );
     });
   });
 
@@ -51,12 +57,15 @@ void main() {
 
       final actual = UpdateMethodWriter(updateMethod).write();
 
-      expect(actual, equalsDart(r'''
+      expect(
+        actual,
+        equalsDart(r'''
         @override
         Future<int> updatePerson(Person person) {
           return _personUpdateAdapter.updateAndReturnChangedRows(person, OnConflictStrategy.abort);
         }
-      '''));
+      '''),
+      );
     });
 
     test('update multiple persons and return changed rows count', () async {
@@ -67,12 +76,15 @@ void main() {
 
       final actual = UpdateMethodWriter(updateMethod).write();
 
-      expect(actual, equalsDart(r'''
+      expect(
+        actual,
+        equalsDart(r'''
         @override
         Future<int> updatePersons(List<Person> persons) {
           return _personUpdateAdapter.updateListAndReturnChangedRows(persons, OnConflictStrategy.abort);
         }
-      '''));
+      '''),
+      );
     });
   });
 
@@ -84,18 +96,19 @@ void main() {
 
     final actual = UpdateMethodWriter(updateMethod).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
         @override
         Future<void> updatePerson(Person person) async {
           await _personUpdateAdapter.update(person, OnConflictStrategy.fail);
         }
-      '''));
+      '''),
+    );
   });
 }
 
-Future<UpdateMethod> _createUpdateMethod(
-  final String methodSignature,
-) async {
+Future<UpdateMethod> _createUpdateMethod(String methodSignature) async {
   final dao = await createDao(methodSignature);
   return dao.updateMethods.first;
 }

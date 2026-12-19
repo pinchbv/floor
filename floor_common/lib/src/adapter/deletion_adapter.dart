@@ -11,38 +11,38 @@ class DeletionAdapter<T> {
   final StreamController<String>? _changeListener;
 
   DeletionAdapter(
-    final DatabaseExecutor database,
-    final String entityName,
-    final List<String> primaryKeyColumnName,
-    final Map<String, Object?> Function(T) valueMapper, [
-    final StreamController<String>? changeListener,
-  ])  : assert(entityName.isNotEmpty),
-        assert(primaryKeyColumnName.isNotEmpty),
-        _database = database,
-        _entityName = entityName,
-        _primaryKeyColumnNames = primaryKeyColumnName,
-        _valueMapper = valueMapper,
-        _changeListener = changeListener;
+    DatabaseExecutor database,
+    String entityName,
+    List<String> primaryKeyColumnName,
+    Map<String, Object?> Function(T) valueMapper, [
+    StreamController<String>? changeListener,
+  ]) : assert(entityName.isNotEmpty),
+       assert(primaryKeyColumnName.isNotEmpty),
+       _database = database,
+       _entityName = entityName,
+       _primaryKeyColumnNames = primaryKeyColumnName,
+       _valueMapper = valueMapper,
+       _changeListener = changeListener;
 
-  Future<void> delete(final T item) async {
+  Future<void> delete(T item) async {
     await _delete(item);
   }
 
-  Future<void> deleteList(final List<T> items) async {
+  Future<void> deleteList(List<T> items) async {
     if (items.isEmpty) return;
     await _deleteList(items);
   }
 
-  Future<int> deleteAndReturnChangedRows(final T item) {
+  Future<int> deleteAndReturnChangedRows(T item) {
     return _delete(item);
   }
 
-  Future<int> deleteListAndReturnChangedRows(final List<T> items) async {
+  Future<int> deleteListAndReturnChangedRows(List<T> items) async {
     if (items.isEmpty) return 0;
     return _deleteList(items);
   }
 
-  Future<int> _delete(final T item) async {
+  Future<int> _delete(T item) async {
     final result = await _database.delete(
       _entityName,
       where: PrimaryKeyHelper.getWhereClause(_primaryKeyColumnNames),
@@ -55,7 +55,7 @@ class DeletionAdapter<T> {
     return result;
   }
 
-  Future<int> _deleteList(final List<T> items) async {
+  Future<int> _deleteList(List<T> items) async {
     final batch = _database.batch();
     for (final item in items) {
       batch.delete(

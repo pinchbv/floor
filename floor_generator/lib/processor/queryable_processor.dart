@@ -24,12 +24,11 @@ abstract class QueryableProcessor<T extends Queryable> extends Processor<T> {
   final Set<TypeConverter> queryableTypeConverters;
 
   @protected
-  QueryableProcessor(
-    this.classElement,
-    final Set<TypeConverter> typeConverters,
-  )   : _queryableProcessorError = QueryableProcessorError(classElement),
-        queryableTypeConverters = typeConverters +
-            classElement.getTypeConverters(TypeConverterScope.queryable);
+  QueryableProcessor(this.classElement, Set<TypeConverter> typeConverters)
+    : _queryableProcessorError = QueryableProcessorError(classElement),
+      queryableTypeConverters =
+          typeConverters +
+          classElement.getTypeConverters(TypeConverterScope.queryable);
 
   @protected
   List<Field> getFields() {
@@ -41,27 +40,29 @@ abstract class QueryableProcessor<T extends Queryable> extends Processor<T> {
       ...classElement.allSupertypes.expand((type) => type.element.fields),
     ];
 
-    return fields
-        .where((fieldElement) => fieldElement.shouldBeIncluded())
-        .map((field) {
-      final typeConverter =
-          queryableTypeConverters.getClosestOrNull(field.type);
+    return fields.where((fieldElement) => fieldElement.shouldBeIncluded()).map((
+      field,
+    ) {
+      final typeConverter = queryableTypeConverters.getClosestOrNull(
+        field.type,
+      );
       return FieldProcessor(field, typeConverter).process();
     }).toList();
   }
 
   @protected
-  String getConstructor(final List<Field> fields) {
+  String getConstructor(List<Field> fields) {
     final constructorParameters = classElement.constructors
         .firstWhereOrNull((element) => element.isPublic && !element.isFactory)
-        ?.parameters;
+        ?.formalParameters;
 
     if (constructorParameters == null) {
       throw _queryableProcessorError.missingUnnamedConstructor;
     } else {
       final parameterValues = constructorParameters
-          .map((parameterElement) =>
-              _getParameterValue(parameterElement, fields))
+          .map(
+            (parameterElement) => _getParameterValue(parameterElement, fields),
+          )
           .where((parameterValue) => parameterValue != null)
           .join(', ');
 
@@ -71,8 +72,8 @@ abstract class QueryableProcessor<T extends Queryable> extends Processor<T> {
 
   /// Returns `null` whenever field is @ignored
   String? _getParameterValue(
-    final ParameterElement parameterElement,
-    final List<Field> fields,
+    FormalParameterElement parameterElement,
+    List<Field> fields,
   ) {
     final parameterName = parameterElement.displayName;
     final field =
@@ -83,9 +84,10 @@ abstract class QueryableProcessor<T extends Queryable> extends Processor<T> {
 
       String parameterValue;
 
-      final typeConverter = [...queryableTypeConverters, field.typeConverter]
-          .whereNotNull()
-          .getClosestOrNull(parameterElement.type);
+      final typeConverter = [
+        ...queryableTypeConverters,
+        field.typeConverter,
+      ].nonNulls.getClosestOrNull(parameterElement.type);
 
       if (typeConverter != null) {
         final castedDatabaseValue = databaseValue.cast(
@@ -104,8 +106,7 @@ abstract class QueryableProcessor<T extends Queryable> extends Processor<T> {
       } else {
         throw InvalidGenerationSourceError(
           'Column type is not supported for ${parameterElement.type}',
-          todo:
-              'Either use a supported type https://pinchbv.github.io/floor/entities/#supported-types or supply a type converter.',
+          todo: 'Either use a supported type https://pinchbv.github.io/floor/entities/#supported-types or supply a type converter.',
         );
       }
 
@@ -122,6 +123,6 @@ abstract class QueryableProcessor<T extends Queryable> extends Processor<T> {
 extension on FieldElement {
   bool shouldBeIncluded() {
     final isIgnored = hasAnnotation(annotations.ignore.runtimeType);
-    return !(isStatic || isSynthetic || isIgnored);
+    return !(isStatic || isOriginGetterSetter || isIgnored);
   }
 }

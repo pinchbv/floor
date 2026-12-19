@@ -19,24 +19,28 @@ import 'package:source_gen/source_gen.dart';
 class FloorGenerator extends GeneratorForAnnotation<annotations.Database> {
   @override
   FutureOr<String> generateForAnnotatedElement(
-    final Element element,
-    final ConstantReader annotation,
-    final BuildStep buildStep,
+    Element element,
+    ConstantReader annotation,
+    BuildStep buildStep,
   ) {
     final database = _getDatabase(element);
 
     final databaseClass = DatabaseWriter(database).write();
     final daoClasses = database.daoGetters
         .map((daoGetter) => daoGetter.dao)
-        .map((dao) => DaoWriter(
-              dao,
-              database.streamEntities,
-              database.hasViewStreams,
-            ).write());
+        .map(
+          (dao) => DaoWriter(
+            dao,
+            database.streamEntities,
+            database.hasViewStreams,
+          ).write(),
+        );
     final distinctTypeConverterFields = database.allTypeConverters
         .distinctBy((element) => element.name)
-        .map((typeConverter) =>
-            TypeConverterFieldWriter(typeConverter.name).write());
+        .map(
+          (typeConverter) =>
+              TypeConverterFieldWriter(typeConverter.name).write(),
+        );
 
     final library = Library((builder) {
       builder
@@ -56,17 +60,19 @@ class FloorGenerator extends GeneratorForAnnotation<annotations.Database> {
     return library.accept(DartEmitter()).toString();
   }
 
-  Database _getDatabase(final Element element) {
+  Database _getDatabase(Element element) {
     if (element is! ClassElement) {
       throw InvalidGenerationSourceError(
-          'The element annotated with @Database is not a class.',
-          element: element);
+        'The element annotated with @Database is not a class.',
+        element: element,
+      );
     }
 
     if (!element.isAbstract) {
       throw InvalidGenerationSourceError(
-          'The database class has to be abstract.',
-          element: element);
+        'The database class has to be abstract.',
+        element: element,
+      );
     }
 
     return DatabaseProcessor(element).process();

@@ -7,20 +7,24 @@ homepage: https://pinchbv.github.io/floor/
 publish_to: none
 
 environment:
-  sdk: '>=3.2.6 <4.0.0'
+  sdk: '>=3.14.0 <4.0.0'
+  flutter: '>=3.50.0'
 
 dependencies:
   floor:
     path: ../floor/
   flutter:
     sdk: flutter
-  sqflite: any # This dependency is needed to solve the problem with warning about transitive dependencies
+  material_ui: ^1.11.1
+  sqflite: ^2.4.6
 
 dev_dependencies:
-  analyzer: ^6.4.1
-  build_runner: ^2.4.8
+  build_runner: ^2.16.2
   floor_generator:
     path: ../floor_generator/
-  flutter_lints: ^3.0.1
+  flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
+
+flutter:
+  uses-material-design: true

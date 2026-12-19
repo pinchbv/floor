@@ -26,13 +26,7 @@ void main() {
         .toList();
     const query = 'SELECT * from otherentity';
     const constructor = "Person(row['id'] as int, row['name'] as String)";
-    final expected = View(
-      classElement,
-      name,
-      fields,
-      query,
-      constructor,
-    );
+    final expected = View(classElement, name, fields, query, constructor);
     expect(actual, equals(expected));
   });
 
@@ -57,13 +51,7 @@ void main() {
     const query =
         'WITH subquery as (SELECT * from otherentity) SELECT subquery.*';
     const constructor = "Person(row['id'] as int, row['name'] as String)";
-    final expected = View(
-      classElement,
-      name,
-      fields,
-      query,
-      constructor,
-    );
+    final expected = View(classElement, name, fields, query, constructor);
     expect(actual, equals(expected));
   });
   test('Throws when processing view without SELECT', () async {
@@ -84,9 +72,9 @@ void main() {
   });
 
   test(
-      'Throws when processing view starting with WITH statement without SELECT',
-      () async {
-    final classElement = await createClassElement('''
+    'Throws when processing view starting with WITH statement without SELECT',
+    () async {
+      final classElement = await createClassElement('''
       @DatabaseView("WITH subquery")
       class Person {
         final int id;
@@ -97,14 +85,13 @@ void main() {
       }
     ''');
 
-    final actual = () => ViewProcessor(classElement, {}).process();
+      final actual = () => ViewProcessor(classElement, {}).process();
 
-    expect(actual, throwsInvalidGenerationSourceError());
-  });
+      expect(actual, throwsInvalidGenerationSourceError());
+    },
+  );
 
-  test(
-      'Throws when processing view starting with WITH statement with only one SELECT',
-      () async {
+  test('Throws when processing view starting with WITH statement with only one SELECT', () async {
     final classElement = await createClassElement('''
       @DatabaseView("WITH subquery as (SELECT * from otherentity)")
       class Person {
@@ -183,13 +170,7 @@ void main() {
         .toList();
     const query = 'SELECT * from otherentity';
     const constructor = "Person(row['id'] as int, row['name'] as String)";
-    final expected = View(
-      classElement,
-      name,
-      fields,
-      query,
-      constructor,
-    );
+    final expected = View(classElement, name, fields, query, constructor);
     expect(actual, equals(expected));
   });
 }

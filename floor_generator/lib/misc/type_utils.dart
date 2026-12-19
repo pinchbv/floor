@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:analyzer/dart/constant/value.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
@@ -13,7 +11,7 @@ extension DartTypeChecker on DartType {
   /// - double
   /// - Uint8List
   bool get isDefaultSqlType {
-    return TypeChecker.any([
+    return const TypeChecker.any([
       _stringTypeChecker,
       _boolTypeChecker,
       _intTypeChecker,
@@ -39,27 +37,28 @@ extension FlattenUtil on DartType {
 }
 
 extension AnnotationChecker on Element {
-  bool hasAnnotation(final Type type) {
+  bool hasAnnotation(Type type) {
     return _typeChecker(type).hasAnnotationOfExact(this);
   }
 
   /// Returns the first annotation object found of [type]
   /// or `null` if annotation of [type] not found
-  DartObject? getAnnotation(final Type type) {
+  DartObject? getAnnotation(Type type) {
     return _typeChecker(type).firstAnnotationOfExact(this);
   }
 }
 
-TypeChecker _typeChecker(final Type type) => TypeChecker.fromRuntime(type);
+TypeChecker _typeChecker(Type type) =>
+    TypeChecker.typeNamed(type, inPackage: 'floor_annotation');
 
-final _stringTypeChecker = _typeChecker(String);
+const _stringTypeChecker = TypeChecker.fromUrl('dart:core#String');
 
-final _boolTypeChecker = _typeChecker(bool);
+const _boolTypeChecker = TypeChecker.fromUrl('dart:core#bool');
 
-final _intTypeChecker = _typeChecker(int);
+const _intTypeChecker = TypeChecker.fromUrl('dart:core#int');
 
-final _doubleTypeChecker = _typeChecker(double);
+const _doubleTypeChecker = TypeChecker.fromUrl('dart:core#double');
 
-final _uint8ListTypeChecker = _typeChecker(Uint8List);
+const _uint8ListTypeChecker = TypeChecker.fromUrl('dart:typed_data#Uint8List');
 
-final _streamTypeChecker = _typeChecker(Stream);
+const _streamTypeChecker = TypeChecker.fromUrl('dart:async#Stream');

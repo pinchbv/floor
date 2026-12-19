@@ -12,7 +12,9 @@ void main() {
 
     final actual = DatabaseBuilderContractWriter(databaseName).write();
 
-    expect(actual, equalsDart(r'''
+    expect(
+      actual,
+      equalsDart(r'''
       abstract class $FooBarBuilderContract {
         /// Adds migrations to the builder.
         $FooBarBuilderContract addMigrations(List<Migration> migrations);
@@ -23,6 +25,7 @@ void main() {
         /// Creates the database and initializes it.
         Future<FooBar> build();
       }      
-    '''));
+    '''),
+    );
   });
 }

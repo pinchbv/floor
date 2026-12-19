@@ -14,8 +14,10 @@ class Query {
       other is Query &&
           runtimeType == other.runtimeType &&
           sql == other.sql &&
-          const ListEquality<ListParameter>()
-              .equals(listParameters, other.listParameters);
+          const ListEquality<ListParameter>().equals(
+            listParameters,
+            other.listParameters,
+          );
 
   @override
   int get hashCode => sql.hashCode ^ listParameters.hashCode;

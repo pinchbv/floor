@@ -4,11 +4,11 @@ import 'package:floor_generator/processor/error/processor_error.dart';
 class QueryProcessorError {
   final MethodElement _methodElement;
 
-  QueryProcessorError(final MethodElement methodElement)
-      : _methodElement = methodElement;
+  QueryProcessorError(MethodElement methodElement)
+    : _methodElement = methodElement;
 
   ProcessorError unusedQueryMethodParameter(
-    final ParameterElement parameterElement,
+    FormalParameterElement parameterElement,
   ) {
     return ProcessorError(
       message: 'Query method parameters have to be used.',
@@ -17,9 +17,7 @@ class QueryProcessorError {
     );
   }
 
-  ProcessorError unknownQueryVariable(
-    final String variableName,
-  ) {
+  ProcessorError unknownQueryVariable(String variableName) {
     return ProcessorError(
       message:
           'Query variable `$variableName` has to exist as a method parameter.',
@@ -29,37 +27,36 @@ class QueryProcessorError {
     );
   }
 
-  ProcessorError queryMethodParameterIsListButVariableIsNot(
-    final String varName,
-  ) {
+  ProcessorError queryMethodParameterIsListButVariableIsNot(String varName) {
     final name = varName.substring(1);
     return ProcessorError(
       message:
           'The parameter $name should be referenced like a list (`x IN ($varName)`)',
-      todo: 'Change the type of $name to not be a List<> or'
+      todo:
+          'Change the type of $name to not be a List<> or'
           'reference it with ` IN ($varName)` (including the parentheses).',
       element: _methodElement,
     );
   }
 
-  ProcessorError queryMethodParameterIsNormalButVariableIsList(
-    final String varName,
-  ) {
+  ProcessorError queryMethodParameterIsNormalButVariableIsList(String varName) {
     final name = varName.substring(1);
     return ProcessorError(
       message: 'The parameter $name should be referenced without `IN`',
-      todo: 'Change the type of $name to be a List<> or'
+      todo:
+          'Change the type of $name to be a List<> or'
           'reference it without `IN`, e.g. `IS $varName`.',
       element: _methodElement,
     );
   }
 
   ProcessorError queryMethodParameterIsNullable(
-    final ParameterElement parameterElement,
+    FormalParameterElement parameterElement,
   ) {
     return ProcessorError(
       message: 'Query method parameters have to be non-nullable.',
-      todo: 'Define ${parameterElement.displayName} as non-nullable.'
+      todo:
+          'Define ${parameterElement.displayName} as non-nullable.'
           '\nIf you want to assert null, change your query to use the `IS NULL`/'
           '`IS NOT NULL` operator without passing a nullable parameter.',
       element: parameterElement,

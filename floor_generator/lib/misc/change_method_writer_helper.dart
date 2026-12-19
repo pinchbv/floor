@@ -5,16 +5,14 @@ import 'package:floor_generator/value_object/change_method.dart';
 class ChangeMethodWriterHelper {
   final ChangeMethod _changeMethod;
 
-  ChangeMethodWriterHelper(final ChangeMethod changeMethod)
-      : _changeMethod = changeMethod;
+  ChangeMethodWriterHelper(ChangeMethod changeMethod)
+    : _changeMethod = changeMethod;
 
   /// Adds the change method signature to the [MethodBuilder].
-  void addChangeMethodSignature(final MethodBuilder methodBuilder) {
+  void addChangeMethodSignature(MethodBuilder methodBuilder) {
     methodBuilder
       ..annotations.add(overrideAnnotationExpression)
-      ..returns = refer(_changeMethod.returnType.getDisplayString(
-        withNullability: false,
-      ))
+      ..returns = refer(_changeMethod.returnType.getDisplayString())
       ..name = _changeMethod.name
       ..requiredParameters.add(_generateParameter());
 
@@ -26,8 +24,10 @@ class ChangeMethodWriterHelper {
   Parameter _generateParameter() {
     final parameter = _changeMethod.parameterElement;
 
-    return Parameter((builder) => builder
-      ..name = parameter.name
-      ..type = refer(parameter.type.getDisplayString(withNullability: false)));
+    return Parameter(
+      (builder) => builder
+        ..name = parameter.displayName
+        ..type = refer(parameter.type.getDisplayString()),
+    );
   }
 }

@@ -10,13 +10,13 @@ class ChangeMethodProcessorHelper {
   final List<Entity> _entities;
 
   const ChangeMethodProcessorHelper(
-    final MethodElement methodElement,
-    final List<Entity> entities,
-  )   : _methodElement = methodElement,
-        _entities = entities;
+    MethodElement methodElement,
+    List<Entity> entities,
+  ) : _methodElement = methodElement,
+      _entities = entities;
 
-  ParameterElement getParameterElement() {
-    final parameters = _methodElement.parameters;
+  FormalParameterElement getParameterElement() {
+    final parameters = _methodElement.formalParameters;
     if (parameters.isEmpty) {
       throw InvalidGenerationSourceError(
         'There is no parameter supplied for this method. Please add one.',
@@ -31,9 +31,7 @@ class ChangeMethodProcessorHelper {
     return parameters.first;
   }
 
-  DartType getFlattenedParameterType(
-    final ParameterElement parameterElement,
-  ) {
+  DartType getFlattenedParameterType(FormalParameterElement parameterElement) {
     final changesMultipleItems = parameterElement.type.isDartCoreList;
 
     return changesMultipleItems
@@ -41,13 +39,15 @@ class ChangeMethodProcessorHelper {
         : parameterElement.type;
   }
 
-  Entity getEntity(final DartType flattenedParameterType) {
+  Entity getEntity(DartType flattenedParameterType) {
     return _entities.firstWhere(
-        (entity) =>
-            entity.classElement.displayName ==
-            flattenedParameterType.getDisplayString(withNullability: false),
-        orElse: () => throw InvalidGenerationSourceError(
-            'You are trying to change an object which is not an entity.',
-            element: _methodElement));
+      (entity) =>
+          entity.classElement.displayName ==
+          flattenedParameterType.element?.displayName,
+      orElse: () => throw InvalidGenerationSourceError(
+        'You are trying to change an object which is not an entity.',
+        element: _methodElement,
+      ),
+    );
   }
 }

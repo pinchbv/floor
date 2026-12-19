@@ -22,15 +22,16 @@ class DatabaseProcessor extends Processor<Database> {
 
   final ClassElement _classElement;
 
-  DatabaseProcessor(final ClassElement classElement)
-      : _classElement = classElement,
-        _processorError = DatabaseProcessorError(classElement);
+  DatabaseProcessor(ClassElement classElement)
+    : _classElement = classElement,
+      _processorError = DatabaseProcessorError(classElement);
 
   @override
   Database process() {
     final databaseName = _classElement.displayName;
-    final databaseTypeConverters =
-        _classElement.getTypeConverters(TypeConverterScope.database);
+    final databaseTypeConverters = _classElement.getTypeConverters(
+      TypeConverterScope.database,
+    );
     final entities = _getEntities(_classElement, databaseTypeConverters);
     final views = _getViews(_classElement, databaseTypeConverters);
     final daoGetters = _getDaoGetters(
@@ -40,10 +41,10 @@ class DatabaseProcessor extends Processor<Database> {
       databaseTypeConverters,
     );
     final version = _getDatabaseVersion();
-    final allTypeConverters = _getAllTypeConverters(
-      daoGetters,
-      [...entities, ...views],
-    );
+    final allTypeConverters = _getAllTypeConverters(daoGetters, [
+      ...entities,
+      ...views,
+    ]);
 
     return Database(
       _classElement,
@@ -70,10 +71,10 @@ class DatabaseProcessor extends Processor<Database> {
   }
 
   List<DaoGetter> _getDaoGetters(
-    final String databaseName,
-    final List<Entity> entities,
-    final List<View> views,
-    final Set<TypeConverter> typeConverters,
+    String databaseName,
+    List<Entity> entities,
+    List<View> views,
+    Set<TypeConverter> typeConverters,
   ) {
     return _classElement.fields.where(_isDao).map((field) {
       final classElement = field.type.element as ClassElement;
@@ -92,19 +93,19 @@ class DatabaseProcessor extends Processor<Database> {
     }).toList();
   }
 
-  bool _isDao(final FieldElement fieldElement) {
+  bool _isDao(FieldElement fieldElement) {
     final element = fieldElement.type.element;
     return element is ClassElement ? _isDaoClass(element) : false;
   }
 
-  bool _isDaoClass(final ClassElement classElement) {
+  bool _isDaoClass(ClassElement classElement) {
     return classElement.hasAnnotation(annotations.dao.runtimeType) &&
         classElement.isAbstract;
   }
 
   List<Entity> _getEntities(
-    final ClassElement databaseClassElement,
-    final Set<TypeConverter> typeConverters,
+    ClassElement databaseClassElement,
+    Set<TypeConverter> typeConverters,
   ) {
     final entities = _classElement
         .getAnnotation(annotations.Database)
@@ -113,10 +114,10 @@ class DatabaseProcessor extends Processor<Database> {
         ?.mapNotNull((object) => object.toTypeValue()?.element)
         .whereType<ClassElement>()
         .where(_isEntity)
-        .map((classElement) => EntityProcessor(
-              classElement,
-              typeConverters,
-            ).process())
+        .map(
+          (classElement) =>
+              EntityProcessor(classElement, typeConverters).process(),
+        )
         .toList();
 
     if (entities == null || entities.isEmpty) {
@@ -127,8 +128,8 @@ class DatabaseProcessor extends Processor<Database> {
   }
 
   List<View> _getViews(
-    final ClassElement databaseClassElement,
-    final Set<TypeConverter> typeConverters,
+    ClassElement databaseClassElement,
+    Set<TypeConverter> typeConverters,
   ) {
     return _classElement
             .getAnnotation(annotations.Database)
@@ -137,17 +138,17 @@ class DatabaseProcessor extends Processor<Database> {
             ?.mapNotNull((object) => object.toTypeValue()?.element)
             .whereType<ClassElement>()
             .where(_isView)
-            .map((classElement) => ViewProcessor(
-                  classElement,
-                  typeConverters,
-                ).process())
+            .map(
+              (classElement) =>
+                  ViewProcessor(classElement, typeConverters).process(),
+            )
             .toList() ??
         [];
   }
 
   Set<TypeConverter> _getAllTypeConverters(
-    final List<DaoGetter> daoGetters,
-    final List<Queryable> queryables,
+    List<DaoGetter> daoGetters,
+    List<Queryable> queryables,
   ) {
     // DAO query methods have access to all type converters
     final daoQueryMethodTypeConverters = daoGetters
@@ -156,8 +157,9 @@ class DatabaseProcessor extends Processor<Database> {
         .toSet();
 
     // but when no query methods are defined, we need to collect them differently
-    final daoTypeConverters =
-        daoGetters.expand((daoGetter) => daoGetter.dao.typeConverters).toSet();
+    final daoTypeConverters = daoGetters
+        .expand((daoGetter) => daoGetter.dao.typeConverters)
+        .toSet();
 
     final fieldTypeConverters = queryables
         .expand((queryable) => queryable.fields)
@@ -169,12 +171,12 @@ class DatabaseProcessor extends Processor<Database> {
         fieldTypeConverters;
   }
 
-  bool _isEntity(final ClassElement classElement) {
+  bool _isEntity(ClassElement classElement) {
     return classElement.hasAnnotation(annotations.Entity) &&
         !classElement.isAbstract;
   }
 
-  bool _isView(final ClassElement classElement) {
+  bool _isView(ClassElement classElement) {
     return classElement.hasAnnotation(annotations.DatabaseView) &&
         !classElement.isAbstract;
   }

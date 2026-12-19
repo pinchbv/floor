@@ -23,18 +23,18 @@ class QueryMethodProcessor extends Processor<QueryMethod> {
   final Set<TypeConverter> _typeConverters;
 
   QueryMethodProcessor(
-    final MethodElement methodElement,
-    final List<Queryable> queryables,
-    final Set<TypeConverter> typeConverters,
-  )   : _methodElement = methodElement,
-        _queryables = queryables,
-        _typeConverters = typeConverters,
-        _processorError = QueryMethodProcessorError(methodElement);
+    MethodElement methodElement,
+    List<Queryable> queryables,
+    Set<TypeConverter> typeConverters,
+  ) : _methodElement = methodElement,
+      _queryables = queryables,
+      _typeConverters = typeConverters,
+      _processorError = QueryMethodProcessorError(methodElement);
 
   @override
   QueryMethod process() {
     final name = _methodElement.displayName;
-    final parameters = _methodElement.parameters;
+    final parameters = _methodElement.formalParameters;
     final rawReturnType = _methodElement.returnType;
 
     final query = QueryProcessor(_methodElement, _getQuery()).process();
@@ -56,22 +56,29 @@ class QueryMethodProcessor extends Processor<QueryMethod> {
       flattenedReturnType,
     );
 
-    final queryable = _queryables.firstWhereOrNull((queryable) =>
-        queryable.classElement.displayName ==
-        flattenedReturnType.getDisplayString(withNullability: false));
+    final queryable = _queryables.firstWhereOrNull(
+      (queryable) =>
+          queryable.classElement.displayName ==
+          flattenedReturnType.element?.displayName,
+    );
 
     final parameterTypeConverters = parameters
-        .expand((parameter) =>
-            parameter.getTypeConverters(TypeConverterScope.daoMethodParameter))
+        .expand(
+          (parameter) => parameter.getTypeConverters(
+            TypeConverterScope.daoMethodParameter,
+          ),
+        )
         .toSet();
 
-    final allTypeConverters = _typeConverters +
+    final allTypeConverters =
+        _typeConverters +
         _methodElement.getTypeConverters(TypeConverterScope.daoMethod) +
         parameterTypeConverters;
 
     if (queryable != null) {
-      final fieldTypeConverters =
-          queryable.fields.mapNotNull((field) => field.typeConverter);
+      final fieldTypeConverters = queryable.fields.mapNotNull(
+        (field) => field.typeConverter,
+      );
       allTypeConverters.addAll(fieldTypeConverters);
     }
 
@@ -99,9 +106,9 @@ class QueryMethodProcessor extends Processor<QueryMethod> {
   }
 
   DartType _getFlattenedReturnType(
-    final DartType rawReturnType,
-    final bool returnsStream,
-    final bool returnsList,
+    DartType rawReturnType,
+    bool returnsStream,
+    bool returnsList,
   ) {
     final type = returnsStream
         ? _methodElement.returnType.flatten()
@@ -109,7 +116,7 @@ class QueryMethodProcessor extends Processor<QueryMethod> {
     return returnsList ? type.flatten() : type;
   }
 
-  bool _getReturnsList(final DartType returnType, final bool returnsStream) {
+  bool _getReturnsList(DartType returnType, bool returnsStream) {
     final type = returnsStream
         ? returnType.flatten()
         : _methodElement.library.typeSystem.flatten(returnType);
@@ -118,8 +125,8 @@ class QueryMethodProcessor extends Processor<QueryMethod> {
   }
 
   void _assertReturnsFutureOrStream(
-    final DartType rawReturnType,
-    final bool returnsStream,
+    DartType rawReturnType,
+    bool returnsStream,
   ) {
     if (!rawReturnType.isDartAsyncFuture && !returnsStream) {
       throw _processorError.doesNotReturnFutureNorStream;
@@ -127,9 +134,9 @@ class QueryMethodProcessor extends Processor<QueryMethod> {
   }
 
   void _assertReturnsNullableSingle(
-    final bool returnsStream,
-    final bool returnsList,
-    final DartType flattenedReturnType,
+    bool returnsStream,
+    bool returnsList,
+    DartType flattenedReturnType,
   ) {
     if (!returnsList &&
         !(flattenedReturnType is VoidType) &&

@@ -61,8 +61,11 @@ extension NullableStringExtension on String? {
 }
 
 extension CastStringExtension on String {
-  String cast(DartType dartType, Element? parameterElement,
-      {bool withNullability = true}) {
+  String cast(
+    DartType dartType,
+    Element? parameterElement, {
+    bool withNullability = true,
+  }) {
     if (dartType.isDartCoreBool) {
       final booleanDeserializer = '($this as int) != 0';
       if (dartType.isNullable && withNullability) {
@@ -73,7 +76,7 @@ extension CastStringExtension on String {
         return booleanDeserializer;
       }
     } else if (dartType.isEnumType) {
-      final typeString = dartType.getDisplayString(withNullability: false);
+      final typeString = dartType.element!.displayName;
       final enumDeserializer = '$typeString.values[$this as int]';
       if (dartType.isNullable && withNullability) {
         return '$this == null ? null : $enumDeserializer';
@@ -84,9 +87,9 @@ extension CastStringExtension on String {
         dartType.isDartCoreInt ||
         dartType.isUint8List ||
         dartType.isDartCoreDouble) {
-      final typeString = dartType.getDisplayString(
-        withNullability: withNullability,
-      );
+      final typeString = withNullability
+          ? dartType.getDisplayString()
+          : dartType.element!.displayName;
       return '$this as $typeString';
     } else {
       throw InvalidGenerationSourceError(

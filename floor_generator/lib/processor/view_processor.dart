@@ -10,11 +10,9 @@ import 'package:floor_generator/value_object/view.dart';
 class ViewProcessor extends QueryableProcessor<View> {
   final ViewProcessorError _processorError;
 
-  ViewProcessor(
-    final ClassElement classElement,
-    final Set<TypeConverter> typeConverters,
-  )   : _processorError = ViewProcessorError(classElement),
-        super(classElement, typeConverters);
+  ViewProcessor(ClassElement classElement, Set<TypeConverter> typeConverters)
+    : _processorError = ViewProcessorError(classElement),
+      super(classElement, typeConverters);
 
   @override
   View process() {
